@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@kz-rush/site-ui": "file:vendor/kz-rush-site-ui-0.29.0.tgz",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
