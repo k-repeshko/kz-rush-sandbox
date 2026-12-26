@@ -1,0 +1,254 @@
+import { useState } from 'react'
+import type { ChangeEvent, FormEvent } from 'react'
+import { useI18n } from '../../../i18n/index.ts'
+import type { MessageKey } from '../../../i18n/index.ts'
+import type {
+  SurveyStorageError,
+  SurveyStorageErrorCode,
+  SurveyStorageResult,
+} from '../../../storage/surveys/index.ts'
+import {
+  SURVEY_TYPES,
+  createDefaultStep,
+  createEmptySurveyDraft,
+  isSurveyType,
+  moveItem,
+  toSurveyFormDraft,
+  toUtcIsoString,
+  validateSurveyDraft,
+} from '../../../utils/surveys/index.ts'
+import type {
+  MoveDirection,
+  SurveyDraft,
+  SurveyDraftStep,
+  SurveyType,
+  SurveyValidationCode,
+  SurveyValidationIssue,
+} from '../../../utils/surveys/index.ts'
+
+export type SurveyFormSubmitHandler = (
+  draft: SurveyDraft,
+) => SurveyStorageResult<unknown>
+
+export interface SurveyFormProps {
+  /** Optional prefilled working copy for editing. Defaults to a new survey. */
+  initialDraft?: SurveyDraft
+  submitLabel: string
+  /**
+   * Called only after the draft passes validation and normalization. The page
+   * decides whether the clean record is created or updated.
+   */
+  onSubmit: SurveyFormSubmitHandler
+}
+
+const SURVEY_TYPE_LABEL_KEYS: Record<SurveyType, MessageKey> = {
+  poll: 'surveys.types.poll',
+  vote: 'surveys.types.vote',
+}
+
+const VALIDATION_MESSAGE_KEYS: Record<SurveyValidationCode, MessageKey> = {
+  survey_type_invalid: 'surveys.editor.validation.survey_type_invalid',
+  title_required: 'surveys.editor.validation.title_required',
+  starts_at_invalid: 'surveys.editor.validation.starts_at_invalid',
+  ends_at_invalid: 'surveys.editor.validation.ends_at_invalid',
+  ends_at_not_after_starts_at: 'surveys.editor.validation.ends_at_not_after_starts_at',
+  steps_required: 'surveys.editor.validation.steps_required',
+  questions_required: 'surveys.editor.validation.questions_required',
+  question_text_required: 'surveys.editor.validation.question_text_required',
+  question_type_invalid: 'surveys.editor.validation.question_type_invalid',
+  single_choice_options_required:
+    'surveys.editor.validation.single_choice_options_required',
+  options_required: 'surveys.editor.validation.options_required',
+  min_selections_invalid: 'surveys.editor.validation.min_selections_invalid',
+  max_selections_invalid: 'surveys.editor.validation.max_selections_invalid',
+  selection_range_invalid: 'surveys.editor.validation.selection_range_invalid',
+  max_selections_exceeds_options:
+    'surveys.editor.validation.max_selections_exceeds_options',
+  required_min_selections: 'surveys.editor.validation.required_min_selections',
+  option_label_required: 'surveys.editor.validation.option_label_required',
+  option_entity_required: 'surveys.editor.validation.option_entity_required',
+}
+
+const STORAGE_ERROR_MESSAGE_KEYS: Record<SurveyStorageErrorCode, MessageKey> = {
+  malformed_data: 'surveys.editor.error.malformed_data',
+  storage_unavailable: 'surveys.editor.error.storage_unavailable',
+  quota_exceeded: 'surveys.editor.error.quota_exceeded',
+  write_failed: 'surveys.editor.error.write_failed',
+  validation_failed: 'surveys.editor.error.validation_failed',
+  not_found: 'surveys.editor.error.not_found',
+}
+
+function mergeValidationIssues(
+  draftIssues: SurveyValidationIssue[],
+  submitIssues: SurveyValidationIssue[],
+): SurveyValidationIssue[] {
+  const seen = new Set<string>()
+  const merged: SurveyValidationIssue[] = []
+
+  for (const issue of [...draftIssues, ...submitIssues]) {
+    const key = `${issue.code}|${issue.path}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    merged.push(issue)
+  }
+
+  return merged
+}
+
+export function useSurveyForm(initialDraft: SurveyDraft | undefined, onSubmit: SurveyFormSubmitHandler) {
+  const { language, t } = useI18n()
+  const [draft, setDraft] = useState<SurveyDraft>(() =>
+    initialDraft === undefined ? createEmptySurveyDraft() : toSurveyFormDraft(initialDraft),
+  )
+  const [showValidation, setShowValidation] = useState(false)
+  const [submitError, setSubmitError] = useState<SurveyStorageError | null>(null)
+  const [submitIssues, setSubmitIssues] = useState<SurveyValidationIssue[]>([])
+
+  const draftIssues = showValidation ? validateSurveyDraft(draft) : []
+  const issues = mergeValidationIssues(draftIssues, showValidation ? submitIssues : [])
+
+  const fieldErrors: Record<string, string> = {}
+  for (const issue of issues) {
+    const message = t(VALIDATION_MESSAGE_KEYS[issue.code])
+    const existing = fieldErrors[issue.path]
+    fieldErrors[issue.path] = existing === undefined ? message : `${existing} ${message}`
+  }
+
+  const validationMessages = [
+    ...new Set(issues.map((issue) => t(VALIDATION_MESSAGE_KEYS[issue.code]))),
+  ]
+
+  const storageErrorMessage =
+    submitError === null ? null : t(STORAGE_ERROR_MESSAGE_KEYS[submitError.code])
+
+  const surveyTypeOptions = SURVEY_TYPES.map((type) => ({
+    value: type,
+    label: t(SURVEY_TYPE_LABEL_KEYS[type]),
+  }))
+
+  function updateDraft(updater: (current: SurveyDraft) => SurveyDraft) {
+    setDraft(updater)
+    setSubmitError(null)
+    setSubmitIssues([])
+  }
+
+  function handleTypeChange(event: ChangeEvent<HTMLSelectElement>) {
+    const nextType = event.target.value
+    if (!isSurveyType(nextType)) return
+    updateDraft((current) => ({ ...current, type: nextType }))
+  }
+
+  function handleTitleChange(event: ChangeEvent<HTMLInputElement>) {
+    updateDraft((current) => ({ ...current, title: event.target.value }))
+  }
+
+  function handleDescriptionChange(event: ChangeEvent<HTMLTextAreaElement>) {
+    updateDraft((current) => ({ ...current, description: event.target.value }))
+  }
+
+  function handleWidgetChange(isWidgetEnabled: boolean) {
+    updateDraft((current) => ({ ...current, is_widget_enabled: isWidgetEnabled }))
+  }
+
+  function handleStartsAtChange(event: ChangeEvent<HTMLInputElement>) {
+    updateDraft((current) => ({ ...current, starts_at: event.target.value }))
+  }
+
+  function handleEndsAtChange(event: ChangeEvent<HTMLInputElement>) {
+    updateDraft((current) => ({ ...current, ends_at: event.target.value }))
+  }
+
+  function handleAddStep() {
+    updateDraft((current) => ({
+      ...current,
+      steps: [...current.steps, createDefaultStep()],
+    }))
+  }
+
+  function handleStepChange(stepIndex: number, step: SurveyDraftStep) {
+    updateDraft((current) => ({
+      ...current,
+      steps: current.steps.map((existing, index) =>
+        index === stepIndex ? step : existing,
+      ),
+    }))
+  }
+
+  function handleRemoveStep(stepIndex: number) {
+    updateDraft((current) => ({
+      ...current,
+      steps: current.steps.filter((_, index) => index !== stepIndex),
+    }))
+  }
+
+  function handleMoveStep(stepIndex: number, direction: MoveDirection) {
+    updateDraft((current) => ({
+      ...current,
+      steps: moveItem(current.steps, stepIndex, direction),
+    }))
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    if (validateSurveyDraft(draft).length > 0) {
+      setShowValidation(true)
+      setSubmitError(null)
+      setSubmitIssues([])
+      return
+    }
+
+    const result = onSubmit(draft)
+    if (result.ok) {
+      setShowValidation(false)
+      setSubmitError(null)
+      setSubmitIssues([])
+      return
+    }
+
+    setShowValidation(true)
+    setSubmitError(result.error)
+    setSubmitIssues(result.error.issues ?? [])
+  }
+
+  return {
+    language,
+    draft,
+    fieldErrors,
+    validationMessages,
+    validationTitle: t('surveys.editor.validation.title'),
+    storageErrorTitle: t('surveys.editor.error.title'),
+    storageErrorMessage,
+    detailsTitle: t('surveys.editor.detailsTitle'),
+    typeLabel: t('surveys.editor.fields.type'),
+    titleLabel: t('surveys.editor.fields.title'),
+    descriptionLabel: t('surveys.editor.fields.description'),
+    widgetLabel: t('surveys.editor.fields.widget'),
+    widgetDescription: t('surveys.editor.fields.widgetDescription'),
+    startsAtLabel: t('surveys.editor.fields.startsAt'),
+    endsAtLabel: t('surveys.editor.fields.endsAt'),
+    datePreviewLabel: t('surveys.editor.fields.datePreview'),
+    startsAtPreview: toUtcIsoString(draft.starts_at),
+    endsAtPreview: toUtcIsoString(draft.ends_at),
+    surveyTypeOptions,
+    stepsSectionTitle: t('surveys.editor.steps.sectionTitle'),
+    stepsSectionDescription: t('surveys.editor.steps.sectionDescription'),
+    stepsEmptyLabel: t('surveys.editor.steps.empty'),
+    addStepLabel: t('surveys.editor.steps.add'),
+    surveyTypeError: fieldErrors.type ?? null,
+    titleError: fieldErrors.title ?? null,
+    startsAtError: fieldErrors.starts_at ?? null,
+    endsAtError: fieldErrors.ends_at ?? null,
+    handleTypeChange,
+    handleTitleChange,
+    handleDescriptionChange,
+    handleWidgetChange,
+    handleStartsAtChange,
+    handleEndsAtChange,
+    handleAddStep,
+    handleStepChange,
+    handleRemoveStep,
+    handleMoveStep,
+    handleSubmit,
+  }
+}

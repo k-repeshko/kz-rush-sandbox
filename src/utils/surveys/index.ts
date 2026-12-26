@@ -38,3 +38,17 @@ export {
 } from './validation.ts'
 export type { SurveyValidationCode, SurveyValidationIssue } from './validation.ts'
 export { parseStoredSurveyCollection } from './storedSurveys.ts'
+export {
+  createDefaultOptions,
+  createDefaultQuestion,
+  createDefaultStep,
+  createEmptyChoiceOption,
+  createEmptyEntityOption,
+  createEmptySurveyDraft,
+  formatLocalDateTimeInput,
+  moveItem,
+  toLocalDateTimeInput,
+  toSurveyFormDraft,
+  withQuestionType,
+} from './drafts.ts'
+export type { MoveDirection } from './drafts.ts'
