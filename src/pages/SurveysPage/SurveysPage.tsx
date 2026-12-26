@@ -1,4 +1,97 @@
-// Route placeholder: the surveys list page is implemented in a later task.
+import {
+  Badge,
+  Button,
+  DataTable,
+  EmptyState,
+  FormattedDateTime,
+  PageHeader,
+  Result,
+} from '@kz-rush/site-ui'
+import type { DataTableColumn } from '@kz-rush/site-ui'
+import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
+import { RouteLink } from '../../components/routing/RouteLink/index.ts'
+import { SURVEYS_SORTING, useSurveysPage } from './SurveysPage.logic.ts'
+import type { SurveyRow } from './SurveysPage.logic.ts'
+
 export function SurveysPage() {
-  return null
+  const page = useSurveysPage()
+
+  const columns: DataTableColumn<SurveyRow>[] = [
+    {
+      id: 'title',
+      header: page.columns.title,
+      cell: (row) => row.title,
+    },
+    {
+      id: 'type',
+      header: page.columns.type,
+      cell: (row) => <Badge variant={row.typeBadgeVariant}>{row.typeLabel}</Badge>,
+    },
+    {
+      id: 'startsAt',
+      header: page.columns.startsAt,
+      cell: (row) => (
+        <FormattedDateTime value={row.startsAt} format="LLL" lang={page.language} />
+      ),
+    },
+    {
+      id: 'endsAt',
+      header: page.columns.endsAt,
+      cell: (row) => (
+        <FormattedDateTime value={row.endsAt} format="LLL" lang={page.language} />
+      ),
+    },
+    {
+      id: 'updatedAt',
+      header: page.columns.updatedAt,
+      cell: (row) => (
+        <FormattedDateTime value={row.updatedAt} format="LLL" lang={page.language} />
+      ),
+    },
+    {
+      id: 'actions',
+      header: page.columns.actions,
+      cell: (row) => (
+        <RouteLink to={row.editTo} aria-label={row.editLabel}>
+          {page.editLabel}
+        </RouteLink>
+      ),
+    },
+  ]
+
+  return (
+    <div className="surveys-page">
+      <PageHeader
+        title={page.pageTitle}
+        description={page.pageDescription}
+        actions={<RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>}
+      />
+
+      {page.status === 'error' ? (
+        <Result
+          status="error"
+          title={page.errorTitle}
+          description={page.errorDescription}
+          actions={
+            <Button type="button" onClick={page.reload}>
+              {page.retryLabel}
+            </Button>
+          }
+        />
+      ) : page.rows.length === 0 ? (
+        <EmptyState
+          title={page.emptyTitle}
+          description={page.emptyDescription}
+          action={<RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>}
+        />
+      ) : (
+        <DataTable
+          columns={columns}
+          data={page.rows}
+          getRowKey={(row) => row.id}
+          sorting={SURVEYS_SORTING}
+        />
+      )}
+    </div>
+  )
 }

@@ -15,7 +15,11 @@ export const router = createBrowserRouter([
     path: '/',
     element: <AppLayout />,
     children: [
-      { index: true, element: <SurveysPage /> },
+      {
+        index: true,
+        element: <SurveysPage />,
+        handle: { titleKey: 'surveys.title' } satisfies AppRouteHandle,
+      },
       { path: 'surveys/new', element: <SurveyCreatePage /> },
       { path: 'surveys/:survey_id/edit', element: <SurveyEditPage /> },
       {
