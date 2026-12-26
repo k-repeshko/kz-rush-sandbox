@@ -1,0 +1,28 @@
+import { createBrowserRouter } from 'react-router-dom'
+import { AppLayout } from './components/layout/AppLayout/index.ts'
+import type { MessageKey } from './i18n/index.ts'
+import { NotFoundPage } from './pages/NotFoundPage/index.ts'
+import { SurveyCreatePage } from './pages/SurveyCreatePage/index.ts'
+import { SurveyEditPage } from './pages/SurveyEditPage/index.ts'
+import { SurveysPage } from './pages/SurveysPage/index.ts'
+
+interface AppRouteHandle {
+  titleKey: MessageKey
+}
+
+export const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <SurveysPage /> },
+      { path: 'surveys/new', element: <SurveyCreatePage /> },
+      { path: 'surveys/:survey_id/edit', element: <SurveyEditPage /> },
+      {
+        path: '*',
+        element: <NotFoundPage />,
+        handle: { titleKey: 'notFound.title' } satisfies AppRouteHandle,
+      },
+    ],
+  },
+])
