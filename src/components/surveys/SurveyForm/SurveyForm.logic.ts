@@ -39,6 +39,11 @@ export interface SurveyFormProps {
    * decides whether the clean record is created or updated.
    */
   onSubmit: SurveyFormSubmitHandler
+  /**
+   * Reports whether the working copy differs from the draft the form started
+   * with. Pages can use it to guard navigation away from unsaved changes.
+   */
+  onDirtyChange?: (isDirty: boolean) => void
 }
 
 const SURVEY_TYPE_LABEL_KEYS: Record<SurveyType, MessageKey> = {
@@ -95,11 +100,22 @@ function mergeValidationIssues(
   return merged
 }
 
-export function useSurveyForm(initialDraft: SurveyDraft | undefined, onSubmit: SurveyFormSubmitHandler) {
+function hasSameContent(left: SurveyDraft, right: SurveyDraft): boolean {
+  // Drafts are plain JSON-shaped values, so serializing them is a simple
+  // structural comparison. Updates keep the original property order.
+  return JSON.stringify(left) === JSON.stringify(right)
+}
+
+export function useSurveyForm(
+  initialDraft: SurveyDraft | undefined,
+  onSubmit: SurveyFormSubmitHandler,
+  onDirtyChange: ((isDirty: boolean) => void) | undefined,
+) {
   const { language, t } = useI18n()
-  const [draft, setDraft] = useState<SurveyDraft>(() =>
+  const [baselineDraft] = useState<SurveyDraft>(() =>
     initialDraft === undefined ? createEmptySurveyDraft() : toSurveyFormDraft(initialDraft),
   )
+  const [draft, setDraft] = useState<SurveyDraft>(baselineDraft)
   const [showValidation, setShowValidation] = useState(false)
   const [submitError, setSubmitError] = useState<SurveyStorageError | null>(null)
   const [submitIssues, setSubmitIssues] = useState<SurveyValidationIssue[]>([])
@@ -127,9 +143,11 @@ export function useSurveyForm(initialDraft: SurveyDraft | undefined, onSubmit: S
   }))
 
   function updateDraft(updater: (current: SurveyDraft) => SurveyDraft) {
-    setDraft(updater)
+    const nextDraft = updater(draft)
+    setDraft(nextDraft)
     setSubmitError(null)
     setSubmitIssues([])
+    onDirtyChange?.(!hasSameContent(nextDraft, baselineDraft))
   }
 
   function handleTypeChange(event: ChangeEvent<HTMLSelectElement>) {

@@ -44,6 +44,37 @@ export const en = {
       cancel: 'Cancel',
       success: 'Survey created.',
     },
+    editPage: {
+      title: 'Edit survey',
+      description: 'Update the survey details and questions, then save your changes.',
+      cancel: 'Cancel',
+      submit: 'Save changes',
+      success: 'Survey updated.',
+      backToList: 'Back to surveys',
+      notFound: {
+        title: 'Survey not found',
+        description: 'This survey does not exist or was deleted.',
+      },
+      invalidId: {
+        title: 'Invalid survey link',
+        description:
+          'The survey ID in this link is not valid. Return to the list and choose a survey to edit.',
+      },
+      loadError: {
+        title: 'Could not load the survey',
+        malformed: 'The saved survey data is damaged or invalid. It has not been changed.',
+        unavailable:
+          'Browser storage is not available. Check your browser settings and try again.',
+        generic: 'The saved survey could not be read. Try again.',
+      },
+      unsavedChanges: {
+        title: 'Discard unsaved changes?',
+        description:
+          'Your changes to this survey have not been saved. If you leave this page, they will be lost.',
+        confirm: 'Discard changes',
+        cancel: 'Keep editing',
+      },
+    },
     editor: {
       detailsTitle: 'Survey details',
       fields: {

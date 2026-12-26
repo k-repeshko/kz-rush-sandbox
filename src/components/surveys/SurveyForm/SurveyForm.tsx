@@ -20,8 +20,13 @@ import { SurveyStepEditor } from '../SurveyStepEditor/index.ts'
 import { useSurveyForm } from './SurveyForm.logic.ts'
 import type { SurveyFormProps } from './SurveyForm.logic.ts'
 
-export function SurveyForm({ initialDraft, submitLabel, onSubmit }: SurveyFormProps) {
-  const form = useSurveyForm(initialDraft, onSubmit)
+export function SurveyForm({
+  initialDraft,
+  submitLabel,
+  onSubmit,
+  onDirtyChange,
+}: SurveyFormProps) {
+  const form = useSurveyForm(initialDraft, onSubmit, onDirtyChange)
 
   return (
     <form className="survey-form" onSubmit={form.handleSubmit} noValidate>
