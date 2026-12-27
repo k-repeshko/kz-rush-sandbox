@@ -27,3 +27,4 @@ dist-ssr
 features
 .agents
 AGENTS.md
+*.code-workspace
