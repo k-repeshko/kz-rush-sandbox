@@ -91,7 +91,14 @@ export function SurveysPage() {
         title={page.pageTitle}
         description={page.pageDescription}
         breadcrumbs={<PageBreadcrumbs items={page.breadcrumbs} />}
-        actions={<RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>}
+        actions={
+          <ActionGroup wrap>
+            <RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>
+            <Button type="button" variant="outline" onClick={page.handleGenerate}>
+              {page.generateLabel}
+            </Button>
+          </ActionGroup>
+        }
       />
 
       {page.status === 'error' ? (

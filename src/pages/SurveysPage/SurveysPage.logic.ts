@@ -4,12 +4,17 @@ import type { BadgeVariant, DataTableSorting } from '@kz-rush/site-ui'
 import type { PageBreadcrumb } from '../../components/routing/PageBreadcrumbs/index.ts'
 import { useI18n } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
-import { deleteSurvey, listSurveys } from '../../storage/surveys/index.ts'
+import { createSurvey, deleteSurvey, listSurveys } from '../../storage/surveys/index.ts'
 import type {
   SurveyStorageError,
   SurveyStorageErrorCode,
 } from '../../storage/surveys/index.ts'
-import type { Survey, SurveyType } from '../../utils/surveys/index.ts'
+import { createRandomSurveyDraft } from '../../utils/surveys/index.ts'
+import type {
+  RandomSurveyContent,
+  Survey,
+  SurveyType,
+} from '../../utils/surveys/index.ts'
 
 type SurveysLoadState =
   | { status: 'ready'; surveys: Survey[] }
@@ -38,6 +43,14 @@ const DELETE_ERROR_MESSAGE_KEYS: Partial<Record<SurveyStorageErrorCode, MessageK
   write_failed: 'surveys.deleteError.write',
 }
 
+const GENERATE_ERROR_MESSAGE_KEYS: Partial<Record<SurveyStorageErrorCode, MessageKey>> = {
+  malformed_data: 'surveys.generator.error.malformed',
+  storage_unavailable: 'surveys.generator.error.unavailable',
+  quota_exceeded: 'surveys.generator.error.quota',
+  write_failed: 'surveys.generator.error.write',
+  validation_failed: 'surveys.generator.error.validation',
+}
+
 export const SURVEYS_SORTING: DataTableSorting = {
   column: 'updatedAt',
   direction: 'desc',
@@ -57,20 +70,24 @@ export type SurveyRow = {
   deleteDescription: string
 }
 
+function sortSurveysByUpdatedAt(surveys: Survey[]): Survey[] {
+  return [...surveys].sort(
+    (left, right) => Date.parse(right.updated_at) - Date.parse(left.updated_at),
+  )
+}
+
 function loadSurveys(): SurveysLoadState {
   const result = listSurveys()
   if (!result.ok) return { status: 'error', error: result.error }
 
   return {
     status: 'ready',
-    surveys: [...result.data].sort(
-      (left, right) => Date.parse(right.updated_at) - Date.parse(left.updated_at),
-    ),
+    surveys: sortSurveysByUpdatedAt(result.data),
   }
 }
 
 export function useSurveysPage() {
-  const { language, t } = useI18n()
+  const { language, messages, t } = useI18n()
   const [state, setState] = useState<SurveysLoadState>(loadSurveys)
 
   const rows: SurveyRow[] =
@@ -101,6 +118,38 @@ export function useSurveysPage() {
 
   function reload() {
     setState(loadSurveys())
+  }
+
+  function handleGenerate() {
+    try {
+      const now = new Date()
+      const content: RandomSurveyContent = messages.surveys.generator.content
+      const draft = createRandomSurveyDraft(content, { now })
+      const result = createSurvey(draft, now)
+
+      if (!result.ok) {
+        showToast(
+          t(
+            GENERATE_ERROR_MESSAGE_KEYS[result.error.code] ??
+              'surveys.generator.error.generic',
+          ),
+          { type: 'error' },
+        )
+        return
+      }
+
+      if (state.status === 'error') {
+        setState(loadSurveys())
+      } else {
+        setState({
+          status: 'ready',
+          surveys: sortSurveysByUpdatedAt([...state.surveys, result.data]),
+        })
+      }
+      showToast(t('surveys.generator.success'), { type: 'success' })
+    } catch {
+      showToast(t('surveys.generator.error.generic'), { type: 'error' })
+    }
   }
 
   function handleDelete(surveyId: number) {
@@ -135,6 +184,7 @@ export function useSurveysPage() {
     pageTitle: t('surveys.title'),
     pageDescription: t('surveys.description'),
     createLabel: t('surveys.create'),
+    generateLabel: t('surveys.generator.label'),
     columns: {
       title: t('surveys.table.title'),
       type: t('surveys.table.type'),
@@ -155,6 +205,7 @@ export function useSurveysPage() {
     retryLabel: t('surveys.error.retry'),
     breadcrumbs,
     reload,
+    handleGenerate,
     handleDelete,
   }
 }

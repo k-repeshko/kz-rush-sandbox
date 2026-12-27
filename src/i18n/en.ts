@@ -59,6 +59,107 @@ export const en = {
         'The survey was not deleted because it could not be written to browser storage. Try again.',
       generic: 'The survey could not be deleted. Try again.',
     },
+    generator: {
+      label: 'Generate random survey',
+      success: 'Random survey generated.',
+      error: {
+        malformed:
+          'The saved survey data is damaged or invalid. No survey was generated.',
+        unavailable: 'Browser storage is not available. No survey was generated.',
+        quota: 'Browser storage is full. No survey was generated.',
+        write: 'The random survey could not be saved. No survey was added — try again.',
+        validation:
+          'The generated survey is invalid. No survey was added — try again.',
+        generic: 'The random survey could not be generated. Try again.',
+      },
+      content: {
+        titles: [
+          'Community feedback poll',
+          'KZ-Rush player survey',
+          'Quick jump server check-in',
+          'Session preferences vote',
+        ],
+        descriptions: [
+          'Share your thoughts about the KZ-Rush community and help us improve the servers.',
+          'A short set of questions about maps, players, and your play style.',
+          'Tell us what you enjoy most and what we should focus on next.',
+          'Your answers help us plan upcoming community events and server updates.',
+        ],
+        stepTitles: [
+          'Getting started',
+          'Your preferences',
+          'Maps and players',
+          'Community thoughts',
+          'Final details',
+          'Server feedback',
+        ],
+        questions: {
+          single_choice: [
+            {
+              text: 'Which part of the server do you enjoy most?',
+              options: [
+                'Jump maps',
+                'Climb challenges',
+                'Community events',
+                'Server rankings',
+              ],
+            },
+            {
+              text: 'How did you first hear about KZ-Rush?',
+              options: [
+                'Friends',
+                'A server browser',
+                'A community post',
+                'A search engine',
+              ],
+            },
+          ],
+          multiple_choice: [
+            {
+              text: 'Which map styles would you like to see more often?',
+              options: ['Surf', 'Bhop', 'Kreedz', 'Trikz'],
+            },
+            {
+              text: 'What do you like about the community?',
+              options: [
+                'Friendly players',
+                'Helpful admins',
+                'Regular events',
+                'Active chat',
+              ],
+            },
+          ],
+          text_short: [
+            {
+              text: 'What is your favourite map name?',
+              placeholder: 'Enter a map name',
+            },
+            {
+              text: 'How many hours do you play each week?',
+              placeholder: 'Enter the number of hours',
+            },
+          ],
+          text_long: [
+            {
+              text: 'What could we improve on the servers?',
+              placeholder: 'Share your ideas for improvement',
+            },
+            {
+              text: 'Describe your best moment on KZ-Rush.',
+              placeholder: 'Tell us about your favourite moment',
+            },
+          ],
+          entity_player: [
+            { text: 'Which player would you like to play with?' },
+            { text: 'Who is your favourite KZ-Rush player?' },
+          ],
+          entity_map: [
+            { text: 'Which map should we play next?' },
+            { text: 'Which map is your favourite?' },
+          ],
+        },
+      },
+    },
     createPage: {
       description:
         'Fill in the survey details and build its questions before saving it in this browser.',

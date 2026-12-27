@@ -52,3 +52,12 @@ export {
   withQuestionType,
 } from './drafts.ts'
 export type { MoveDirection } from './drafts.ts'
+export { createRandomSurveyDraft } from './randomSurvey.ts'
+export type {
+  RandomSurveyChoiceTemplate,
+  RandomSurveyContent,
+  RandomSurveyEntityTemplate,
+  RandomSurveyGeneratorOptions,
+  RandomSurveyQuestionTemplates,
+  RandomSurveyTextTemplate,
+} from './randomSurvey.ts'
