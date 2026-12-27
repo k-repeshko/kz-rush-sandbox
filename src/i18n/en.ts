@@ -40,7 +40,7 @@ export const en = {
   surveys: {
     title: 'Surveys',
     description: 'Create, review, and edit surveys saved in this browser.',
-    create: 'Create survey',
+    create: 'Add survey',
     table: {
       title: 'Title',
       type: 'Type',

@@ -99,13 +99,6 @@ export function SurveysPageView(page: SurveysPageViewProps) {
         title={page.pageTitle}
         description={page.pageDescription}
         breadcrumbs={<PageBreadcrumbs items={page.breadcrumbs} />}
-        actions={
-          <ActionGroup wrap>
-            <Button type="button" variant="outline" onClick={page.handleGenerate}>
-              {page.generateLabel}
-            </Button>
-          </ActionGroup>
-        }
       />
 
       {page.status === 'error' ? (
@@ -152,6 +145,9 @@ export function SurveysPageView(page: SurveysPageViewProps) {
             }
             end={
               <>
+                <Button type="button" variant="outline" onClick={page.handleGenerate}>
+                  {page.generateLabel}
+                </Button>
                 <DataTableColumnVisibility
                   columns={columns}
                   visibleColumns={page.visibleColumns}
