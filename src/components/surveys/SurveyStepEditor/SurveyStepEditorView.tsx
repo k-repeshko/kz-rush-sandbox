@@ -5,6 +5,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  ConfirmDialog,
   FormField,
   Input,
 } from '@kz-rush/site-ui'
@@ -52,16 +53,40 @@ export function SurveyStepEditorView(props: SurveyStepEditorViewProps) {
             >
               <span aria-hidden="true">↓</span>
             </Button>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              onClick={editor.handleRemove}
-              aria-label={editor.removeLabel}
-              title={editor.removeLabel}
-            >
-              <span aria-hidden="true">✕</span>
-            </Button>
+            {editor.requiresRemoveConfirmation ? (
+              <ConfirmDialog
+                title={editor.removeDialogTitle}
+                description={editor.removeDialogDescription}
+                confirmLabel={editor.removeDialogConfirmLabel}
+                cancelLabel={editor.removeDialogCancelLabel}
+                confirmVariant="destructive"
+                onConfirm={editor.handleRemove}
+              >
+                {(triggerProps) => (
+                  <Button
+                    {...triggerProps}
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={editor.removeLabel}
+                    title={editor.removeLabel}
+                  >
+                    <span aria-hidden="true">✕</span>
+                  </Button>
+                )}
+              </ConfirmDialog>
+            ) : (
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                onClick={editor.handleRemove}
+                aria-label={editor.removeLabel}
+                title={editor.removeLabel}
+              >
+                <span aria-hidden="true">✕</span>
+              </Button>
+            )}
           </ActionGroup>
         </ActionGroup>
       </CardHeader>

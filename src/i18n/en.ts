@@ -261,6 +261,13 @@ export const en = {
         moveUp: 'Move step {index} up',
         moveDown: 'Move step {index} down',
         remove: 'Remove step {index}',
+        removeDialog: {
+          title: 'Remove step?',
+          description:
+            'This step contains a title or questions. Removing it will discard that content from this survey.',
+          confirm: 'Remove step',
+          cancel: 'Cancel',
+        },
         questionsEmpty: 'No questions in this step yet.',
       },
       questions: {

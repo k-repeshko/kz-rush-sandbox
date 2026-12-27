@@ -265,6 +265,13 @@ export const ru = {
         moveUp: 'Переместить шаг {index} вверх',
         moveDown: 'Переместить шаг {index} вниз',
         remove: 'Удалить шаг {index}',
+        removeDialog: {
+          title: 'Удалить шаг?',
+          description:
+            'В этом шаге есть название или вопросы. При удалении его содержимое будет удалено из опроса.',
+          confirm: 'Удалить шаг',
+          cancel: 'Отмена',
+        },
         questionsEmpty: 'В этом шаге пока нет вопросов.',
       },
       questions: {

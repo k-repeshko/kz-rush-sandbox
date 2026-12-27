@@ -65,6 +65,9 @@ export function useSurveyStepEditor({
     })
   }
 
+  const requiresRemoveConfirmation =
+    step.title.trim() !== '' || step.questions.length > 0
+
   return {
     title: t('surveys.editor.steps.title', { index: stepIndex + 1 }),
     titleLabel: t('surveys.editor.steps.titleField'),
@@ -75,6 +78,11 @@ export function useSurveyStepEditor({
     moveUpLabel: t('surveys.editor.steps.moveUp', { index: stepIndex + 1 }),
     moveDownLabel: t('surveys.editor.steps.moveDown', { index: stepIndex + 1 }),
     removeLabel: t('surveys.editor.steps.remove', { index: stepIndex + 1 }),
+    removeDialogTitle: t('surveys.editor.steps.removeDialog.title'),
+    removeDialogDescription: t('surveys.editor.steps.removeDialog.description'),
+    removeDialogConfirmLabel: t('surveys.editor.steps.removeDialog.confirm'),
+    removeDialogCancelLabel: t('surveys.editor.steps.removeDialog.cancel'),
+    requiresRemoveConfirmation,
     canMoveUp: stepIndex > 0,
     canMoveDown: stepIndex < stepCount - 1,
     questionEntries,
