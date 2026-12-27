@@ -134,6 +134,27 @@ export function getSurvey(surveyId: number): SurveyStorageResult<Survey | null> 
 }
 
 /**
+ * Removes the survey with the given ID, preserving the order and records of
+ * every other survey. Unreadable data is never overwritten, and a missing ID
+ * returns `not_found` without writing.
+ */
+export function deleteSurvey(surveyId: number): SurveyStorageResult<Survey> {
+  const read = readCollection()
+  if (!read.ok) return read
+
+  const removed = read.surveys.find((survey) => survey.id === surveyId)
+  if (removed === undefined) {
+    return { ok: false, error: { code: 'not_found' } }
+  }
+
+  const surveys = read.surveys.filter((survey) => survey.id !== surveyId)
+  const writeError = writeCollection(surveys)
+  if (writeError !== null) return { ok: false, error: writeError }
+
+  return { ok: true, data: removed }
+}
+
+/**
  * Validates the working copy, assigns the next integer ID (highest existing
  * ID + 1), serializes it, and writes the collection only when everything
  * succeeds. Invalid drafts and malformed existing data are never written.

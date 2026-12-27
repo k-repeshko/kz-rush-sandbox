@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import { showToast } from '@kz-rush/site-ui'
 import type { BadgeVariant, DataTableSorting } from '@kz-rush/site-ui'
 import { useI18n } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
-import { listSurveys } from '../../storage/surveys/index.ts'
+import { deleteSurvey, listSurveys } from '../../storage/surveys/index.ts'
 import type {
   SurveyStorageError,
   SurveyStorageErrorCode,
@@ -28,6 +29,14 @@ const STORAGE_ERROR_DESCRIPTION_KEYS: Partial<Record<SurveyStorageErrorCode, Mes
   storage_unavailable: 'surveys.error.unavailable',
 }
 
+const DELETE_ERROR_MESSAGE_KEYS: Partial<Record<SurveyStorageErrorCode, MessageKey>> = {
+  not_found: 'surveys.deleteError.notFound',
+  malformed_data: 'surveys.deleteError.malformed',
+  storage_unavailable: 'surveys.deleteError.unavailable',
+  quota_exceeded: 'surveys.deleteError.quota',
+  write_failed: 'surveys.deleteError.write',
+}
+
 export const SURVEYS_SORTING: DataTableSorting = {
   column: 'updatedAt',
   direction: 'desc',
@@ -43,6 +52,8 @@ export type SurveyRow = {
   updatedAt: string
   editTo: string
   editLabel: string
+  deleteLabel: string
+  deleteDescription: string
 }
 
 function loadSurveys(): SurveysLoadState {
@@ -73,6 +84,10 @@ export function useSurveysPage() {
           updatedAt: survey.updated_at,
           editTo: `/surveys/${survey.id}/edit`,
           editLabel: t('surveys.editLabel', { title: survey.survey.title }),
+          deleteLabel: t('surveys.deleteLabel', { title: survey.survey.title }),
+          deleteDescription: t('surveys.deleteDialog.description', {
+            title: survey.survey.title,
+          }),
         }))
       : []
 
@@ -83,6 +98,31 @@ export function useSurveysPage() {
 
   function reload() {
     setState(loadSurveys())
+  }
+
+  function handleDelete(surveyId: number) {
+    const result = deleteSurvey(surveyId)
+
+    if (!result.ok) {
+      if (result.error.code === 'not_found') {
+        setState(loadSurveys())
+      }
+      showToast(
+        t(DELETE_ERROR_MESSAGE_KEYS[result.error.code] ?? 'surveys.deleteError.generic'),
+        { type: 'error' },
+      )
+      return
+    }
+
+    setState((current) =>
+      current.status === 'ready'
+        ? {
+            status: 'ready',
+            surveys: current.surveys.filter((survey) => survey.id !== surveyId),
+          }
+        : current,
+    )
+    showToast(t('surveys.deleteSuccess'), { type: 'success' })
   }
 
   return {
@@ -101,11 +141,16 @@ export function useSurveysPage() {
       actions: t('surveys.table.actions'),
     },
     editLabel: t('surveys.edit'),
+    deleteLabel: t('surveys.delete'),
+    deleteDialogTitle: t('surveys.deleteDialog.title'),
+    deleteDialogConfirmLabel: t('surveys.deleteDialog.confirm'),
+    deleteDialogCancelLabel: t('surveys.deleteDialog.cancel'),
     emptyTitle: t('surveys.empty.title'),
     emptyDescription: t('surveys.empty.description'),
     errorTitle: t('surveys.error.title'),
     errorDescription,
     retryLabel: t('surveys.error.retry'),
     reload,
+    handleDelete,
   }
 }

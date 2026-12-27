@@ -1,6 +1,8 @@
 import {
+  ActionGroup,
   Badge,
   Button,
+  ConfirmDialog,
   DataTable,
   EmptyState,
   FormattedDateTime,
@@ -53,9 +55,31 @@ export function SurveysPage() {
       id: 'actions',
       header: page.columns.actions,
       cell: (row) => (
-        <RouteLink to={row.editTo} aria-label={row.editLabel}>
-          {page.editLabel}
-        </RouteLink>
+        <ActionGroup wrap>
+          <RouteLink to={row.editTo} aria-label={row.editLabel}>
+            {page.editLabel}
+          </RouteLink>
+          <ConfirmDialog
+            title={page.deleteDialogTitle}
+            description={row.deleteDescription}
+            confirmLabel={page.deleteDialogConfirmLabel}
+            cancelLabel={page.deleteDialogCancelLabel}
+            confirmVariant="destructive"
+            onConfirm={() => page.handleDelete(row.id)}
+          >
+            {(triggerProps) => (
+              <Button
+                {...triggerProps}
+                type="button"
+                variant="destructive"
+                size="sm"
+                aria-label={row.deleteLabel}
+              >
+                {page.deleteLabel}
+              </Button>
+            )}
+          </ConfirmDialog>
+        </ActionGroup>
       ),
     },
   ]

@@ -38,6 +38,26 @@ export const en = {
     },
     edit: 'Edit',
     editLabel: 'Edit survey: {title}',
+    delete: 'Delete',
+    deleteLabel: 'Delete survey: {title}',
+    deleteDialog: {
+      title: 'Delete survey?',
+      description:
+        'This will permanently delete “{title}”. This action cannot be undone.',
+      confirm: 'Delete survey',
+      cancel: 'Cancel',
+    },
+    deleteSuccess: 'Survey deleted.',
+    deleteError: {
+      notFound: 'The survey no longer exists. The list has been refreshed.',
+      malformed:
+        'The saved survey data is damaged or invalid. The survey was not deleted.',
+      unavailable: 'Browser storage is not available. The survey was not deleted.',
+      quota: 'Browser storage is full. The survey was not deleted.',
+      write:
+        'The survey was not deleted because it could not be written to browser storage. Try again.',
+      generic: 'The survey could not be deleted. Try again.',
+    },
     createPage: {
       description:
         'Fill in the survey details and build its questions before saving it in this browser.',
