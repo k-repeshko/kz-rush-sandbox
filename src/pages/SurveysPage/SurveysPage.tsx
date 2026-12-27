@@ -4,6 +4,7 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
+  DataTableColumnVisibility,
   EmptyState,
   FormattedDateTime,
   PageHeader,
@@ -15,12 +16,12 @@ import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.
 import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
 import { RouteLink } from '../../components/routing/RouteLink/index.ts'
 import { SURVEYS_SORTING, useSurveysPage } from './SurveysPage.logic.ts'
-import type { SurveyRow } from './SurveysPage.logic.ts'
+import type { SurveyColumnId, SurveyRow } from './SurveysPage.logic.ts'
 
 export function SurveysPage() {
   const page = useSurveysPage()
 
-  const columns: DataTableColumn<SurveyRow>[] = [
+  const columns: (DataTableColumn<SurveyRow> & { id: SurveyColumnId })[] = [
     {
       id: 'title',
       header: page.columns.title,
@@ -119,12 +120,23 @@ export function SurveysPage() {
           action={<RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>}
         />
       ) : (
-        <DataTable
-          columns={columns}
-          data={page.rows}
-          getRowKey={(row) => row.id}
-          sorting={SURVEYS_SORTING}
-        />
+        <>
+          <ActionGroup justify="end">
+            <DataTableColumnVisibility
+              columns={columns}
+              visibleColumns={page.visibleColumns}
+              onVisibilityChange={page.handleColumnVisibilityChange}
+              label={page.columnVisibilityLabel}
+            />
+          </ActionGroup>
+          <DataTable
+            columns={columns}
+            data={page.rows}
+            getRowKey={(row) => row.id}
+            sorting={SURVEYS_SORTING}
+            columnVisibility={{ visibleColumns: page.visibleColumns }}
+          />
+        </>
       )}
     </div>
   )

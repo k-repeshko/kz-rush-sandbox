@@ -32,6 +32,7 @@ export const en = {
       endsAt: 'Ends',
       updatedAt: 'Updated',
       actions: 'Actions',
+      columnsLabel: 'Columns',
     },
     types: {
       poll: 'Poll',

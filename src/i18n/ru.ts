@@ -34,6 +34,7 @@ export const ru = {
       endsAt: 'Окончание',
       updatedAt: 'Обновлено',
       actions: 'Действия',
+      columnsLabel: 'Столбцы',
     },
     types: {
       poll: 'Опрос',

@@ -56,6 +56,17 @@ export const SURVEYS_SORTING: DataTableSorting = {
   direction: 'desc',
 }
 
+export const SURVEYS_COLUMN_IDS = [
+  'title',
+  'type',
+  'startsAt',
+  'endsAt',
+  'updatedAt',
+  'actions',
+] as const
+
+export type SurveyColumnId = (typeof SURVEYS_COLUMN_IDS)[number]
+
 export type SurveyRow = {
   id: number
   title: string
@@ -89,6 +100,9 @@ function loadSurveys(): SurveysLoadState {
 export function useSurveysPage() {
   const { language, messages, t } = useI18n()
   const [state, setState] = useState<SurveysLoadState>(loadSurveys)
+  const [visibleColumns, setVisibleColumns] = useState<Set<string>>(
+    () => new Set<string>(SURVEYS_COLUMN_IDS),
+  )
 
   const rows: SurveyRow[] =
     state.status === 'ready'
@@ -118,6 +132,10 @@ export function useSurveysPage() {
 
   function reload() {
     setState(loadSurveys())
+  }
+
+  function handleColumnVisibilityChange(next: Set<string>) {
+    setVisibleColumns(next)
   }
 
   function handleGenerate() {
@@ -193,6 +211,8 @@ export function useSurveysPage() {
       updatedAt: t('surveys.table.updatedAt'),
       actions: t('surveys.table.actions'),
     },
+    columnVisibilityLabel: t('surveys.table.columnsLabel'),
+    visibleColumns,
     editLabel: t('surveys.edit'),
     deleteLabel: t('surveys.delete'),
     deleteDialogTitle: t('surveys.deleteDialog.title'),
@@ -207,5 +227,6 @@ export function useSurveysPage() {
     reload,
     handleGenerate,
     handleDelete,
+    handleColumnVisibilityChange,
   }
 }
