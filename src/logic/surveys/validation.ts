@@ -184,11 +184,15 @@ export function validateSurveyContent(content: SurveyContent): SurveyValidationI
     issues.push({ code: 'steps_required', path: 'steps' })
   }
 
-  let questionCount = 0
-
   content.steps.forEach((step, stepIndex) => {
+    if (step.questions.length === 0) {
+      issues.push({
+        code: 'questions_required',
+        path: `steps[${stepIndex}].questions`,
+      })
+    }
+
     step.questions.forEach((question, questionIndex) => {
-      questionCount += 1
       issues.push(
         ...validateQuestion(
           question,
@@ -197,10 +201,6 @@ export function validateSurveyContent(content: SurveyContent): SurveyValidationI
       )
     })
   })
-
-  if (hasSteps && questionCount === 0) {
-    issues.push({ code: 'questions_required', path: 'steps' })
-  }
 
   return issues
 }
