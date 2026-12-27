@@ -9,12 +9,12 @@ import type {
   SurveyStorageError,
   SurveyStorageErrorCode,
 } from '../../storage/surveys/index.ts'
-import { createRandomSurveyDraft } from '../../utils/surveys/index.ts'
+import { createRandomSurveyDraft } from '../../logic/surveys/index.ts'
 import type {
   RandomSurveyContent,
   Survey,
   SurveyType,
-} from '../../utils/surveys/index.ts'
+} from '../../logic/surveys/index.ts'
 
 type SurveysLoadState =
   | { status: 'ready'; surveys: Survey[] }

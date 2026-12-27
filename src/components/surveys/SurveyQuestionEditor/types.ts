@@ -1,7 +1,7 @@
 import type {
   MoveDirection,
   SurveyDraftQuestion,
-} from '../../../utils/surveys/index.ts'
+} from '../../../logic/surveys/index.ts'
 
 export type SurveyQuestionEditorProps = {
   question: SurveyDraftQuestion

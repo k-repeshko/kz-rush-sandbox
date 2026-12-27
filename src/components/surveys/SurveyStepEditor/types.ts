@@ -2,7 +2,7 @@ import type {
   MoveDirection,
   SurveyDraftQuestion,
   SurveyDraftStep,
-} from '../../../utils/surveys/index.ts'
+} from '../../../logic/surveys/index.ts'
 
 export type SurveyStepEditorProps = {
   step: SurveyDraftStep

@@ -2,12 +2,12 @@ import {
   normalizeSurveyDraft,
   parseStoredSurveyCollection,
   validateSurveyDraft,
-} from '../../utils/surveys/index.ts'
+} from '../../logic/surveys/index.ts'
 import type {
   Survey,
   SurveyDraft,
   SurveyValidationIssue,
-} from '../../utils/surveys/index.ts'
+} from '../../logic/surveys/index.ts'
 import {
   STORAGE_ERROR_CODES,
   readStorageItem,

@@ -10,8 +10,8 @@ import type {
   SurveyStorageErrorCode,
   SurveyStorageResult,
 } from '../../storage/surveys/index.ts'
-import { surveyToDraft } from '../../utils/surveys/index.ts'
-import type { SurveyDraft } from '../../utils/surveys/index.ts'
+import { surveyToDraft } from '../../logic/surveys/index.ts'
+import type { SurveyDraft } from '../../logic/surveys/index.ts'
 
 type SurveyEditLoadState =
   | { status: 'invalid-id' }

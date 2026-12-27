@@ -3,11 +3,11 @@ import { useI18n } from '../../../i18n/index.ts'
 import {
   createDefaultQuestion,
   moveItem,
-} from '../../../utils/surveys/index.ts'
+} from '../../../logic/surveys/index.ts'
 import type {
   MoveDirection,
   SurveyDraftQuestion,
-} from '../../../utils/surveys/index.ts'
+} from '../../../logic/surveys/index.ts'
 import type {
   SurveyQuestionEntry,
   SurveyStepEditorProps,
