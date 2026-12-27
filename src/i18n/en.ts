@@ -18,6 +18,17 @@ export const en = {
     light: 'Light',
     dark: 'Dark',
   },
+  wizard: {
+    stepsLabel: 'Wizard steps',
+    back: 'Back',
+    next: 'Next',
+    save: 'Save',
+    status: {
+      inProgress: 'In progress',
+      success: 'Success',
+      error: 'Error',
+    },
+  },
   footer: {
     copyright: '© {year} KZ-Rush',
   },

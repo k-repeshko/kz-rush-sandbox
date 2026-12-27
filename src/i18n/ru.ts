@@ -20,6 +20,17 @@ export const ru = {
     light: 'Светлая',
     dark: 'Тёмная',
   },
+  wizard: {
+    stepsLabel: 'Шаги мастера',
+    back: 'Назад',
+    next: 'Далее',
+    save: 'Сохранить',
+    status: {
+      inProgress: 'В процессе',
+      success: 'Успешно',
+      error: 'Ошибка',
+    },
+  },
   footer: {
     copyright: '© {year} KZ-Rush',
   },
