@@ -33,6 +33,18 @@
   align-items: start;
 }
 
+.survey-question-editor__selection-range {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.survey-question-editor__selection-range-help {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--rush-color-muted-foreground);
+}
+
 .survey-question-editor__hint {
   margin: 0;
   font-size: 0.875rem;

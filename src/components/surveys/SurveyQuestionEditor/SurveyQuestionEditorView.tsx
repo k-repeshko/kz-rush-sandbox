@@ -15,6 +15,7 @@ export function SurveyQuestionEditorView(props: SurveyQuestionEditorViewProps) {
   const editor = props
   const question = editor.question
   const headingId = `survey-question-${question.key}-title`
+  const selectionRangeHelpId = `survey-question-${question.key}-selection-range-help`
 
   return (
     <section className="survey-question-editor" role="group" aria-labelledby={headingId}>
@@ -132,42 +133,61 @@ export function SurveyQuestionEditorView(props: SurveyQuestionEditorViewProps) {
         ) : null}
 
         {editor.hasSelectionRange ? (
-          <div className="survey-question-editor__row">
-            <FormField
-              id={`survey-question-${question.key}-min`}
-              label={editor.minLabel}
-              description={editor.selectionRangeHelp}
-              error={editor.minError ?? undefined}
+          <div className="survey-question-editor__selection-range">
+            <div className="survey-question-editor__row">
+              <FormField
+                id={`survey-question-${question.key}-min`}
+                label={editor.minLabel}
+                error={editor.minError ?? undefined}
+              >
+                {(controlProps) => (
+                  <Input
+                    {...controlProps}
+                    aria-describedby={[
+                      controlProps['aria-describedby'],
+                      selectionRangeHelpId,
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    invalid={editor.minError !== null}
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={question.min_selections}
+                    onChange={editor.handleMinSelectionsChange}
+                  />
+                )}
+              </FormField>
+              <FormField
+                id={`survey-question-${question.key}-max`}
+                label={editor.maxLabel}
+                error={editor.maxError ?? undefined}
+              >
+                {(controlProps) => (
+                  <Input
+                    {...controlProps}
+                    aria-describedby={[
+                      controlProps['aria-describedby'],
+                      selectionRangeHelpId,
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    invalid={editor.maxError !== null}
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={question.max_selections ?? ''}
+                    onChange={editor.handleMaxSelectionsChange}
+                  />
+                )}
+              </FormField>
+            </div>
+            <p
+              id={selectionRangeHelpId}
+              className="survey-question-editor__selection-range-help"
             >
-              {(controlProps) => (
-                <Input
-                  {...controlProps}
-                  invalid={editor.minError !== null}
-                  type="number"
-                  min={0}
-                  step={1}
-                  value={question.min_selections}
-                  onChange={editor.handleMinSelectionsChange}
-                />
-              )}
-            </FormField>
-            <FormField
-              id={`survey-question-${question.key}-max`}
-              label={editor.maxLabel}
-              error={editor.maxError ?? undefined}
-            >
-              {(controlProps) => (
-                <Input
-                  {...controlProps}
-                  invalid={editor.maxError !== null}
-                  type="number"
-                  min={0}
-                  step={1}
-                  value={question.max_selections ?? ''}
-                  onChange={editor.handleMaxSelectionsChange}
-                />
-              )}
-            </FormField>
+              {editor.selectionRangeHelp}
+            </p>
           </div>
         ) : null}
 
