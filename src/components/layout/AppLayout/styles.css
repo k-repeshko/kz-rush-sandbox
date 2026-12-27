@@ -1,0 +1,5 @@
+/* StandaloneLayout's 100dvh min-height excludes its outer padding with the
+   default content-box sizing; border-box keeps that padding inside the viewport. */
+.app-layout {
+  box-sizing: border-box;
+}
