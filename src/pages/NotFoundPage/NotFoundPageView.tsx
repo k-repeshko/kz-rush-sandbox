@@ -1,5 +1,5 @@
 import { Button, Result } from '@kz-rush/site-ui'
-import './NotFoundPage.scss'
+import { PageLayout } from '../../components/layout/PageLayout/index.ts'
 import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
 import type { NotFoundPageViewProps } from './types.ts'
 
@@ -11,7 +11,7 @@ export function NotFoundPageView({
   goToSurveys,
 }: NotFoundPageViewProps) {
   return (
-    <div className="not-found-page">
+    <PageLayout>
       <PageBreadcrumbs items={breadcrumbs} />
       <Result
         status="error"
@@ -23,6 +23,6 @@ export function NotFoundPageView({
           </Button>
         }
       />
-    </div>
+    </PageLayout>
   )
 }

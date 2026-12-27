@@ -1,14 +1,14 @@
 import { PageHeader } from '@kz-rush/site-ui'
-import './SurveyCreatePage.scss'
 import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
 import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
+import { PageLayout } from '../../components/layout/PageLayout/index.ts'
 import { SurveyForm } from '../../components/surveys/SurveyForm/index.ts'
 import { UnsavedChangesDialog } from '../../components/surveys/UnsavedChangesDialog/index.ts'
 import type { SurveyCreatePageViewProps } from './types.ts'
 
 export function SurveyCreatePageView(page: SurveyCreatePageViewProps) {
   return (
-    <div className="survey-create-page">
+    <PageLayout>
       <PageHeader
         title={page.title}
         description={page.description}
@@ -34,6 +34,6 @@ export function SurveyCreatePageView(page: SurveyCreatePageViewProps) {
         confirmLabel={page.guardConfirmLabel}
         cancelLabel={page.guardCancelLabel}
       />
-    </div>
+    </PageLayout>
   )
 }

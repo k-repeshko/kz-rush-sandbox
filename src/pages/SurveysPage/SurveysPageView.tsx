@@ -15,6 +15,7 @@ import {
 } from '@kz-rush/site-ui'
 import type { DataTableColumn } from '@kz-rush/site-ui'
 import './SurveysPage.scss'
+import { PageLayout } from '../../components/layout/PageLayout/index.ts'
 import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
 import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
 import { RouteLink } from '../../components/routing/RouteLink/index.ts'
@@ -94,7 +95,7 @@ export function SurveysPageView(page: SurveysPageViewProps) {
   ]
 
   return (
-    <div className="surveys-page">
+    <PageLayout>
       <PageHeader
         title={page.pageTitle}
         description={page.pageDescription}
@@ -187,6 +188,6 @@ export function SurveysPageView(page: SurveysPageViewProps) {
           )}
         </>
       )}
-    </div>
+    </PageLayout>
   )
 }
