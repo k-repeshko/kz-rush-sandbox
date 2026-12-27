@@ -221,13 +221,13 @@ export const en = {
           'Browser storage is not available. Check your browser settings and try again.',
         generic: 'The saved survey could not be read. Try again.',
       },
-      unsavedChanges: {
-        title: 'Discard unsaved changes?',
-        description:
-          'Your changes to this survey have not been saved. If you leave this page, they will be lost.',
-        confirm: 'Discard changes',
-        cancel: 'Keep editing',
-      },
+    },
+    unsavedChanges: {
+      title: 'Discard unsaved changes?',
+      description:
+        'Your changes to this survey have not been saved. If you leave this page, they will be lost.',
+      confirm: 'Discard changes',
+      cancel: 'Keep editing',
     },
     editor: {
       detailsTitle: 'Survey details',

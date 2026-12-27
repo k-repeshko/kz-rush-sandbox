@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { useBlocker, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { showToast } from '@kz-rush/site-ui'
 import type { PageBreadcrumb } from '../../components/routing/PageBreadcrumbs/index.ts'
+import { useUnsavedChangesGuard } from '../../hooks/unsavedChangesGuard/index.ts'
 import { useI18n } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { getSurvey, updateSurvey } from '../../storage/surveys/index.ts'
@@ -55,42 +56,7 @@ export function useSurveyEditPage(surveyIdParam: string | undefined) {
 
   const surveyId = parseSurveyId(surveyIdParam)
   const [loadState] = useState<SurveyEditLoadState>(() => loadSurvey(surveyId))
-
-  const [isDirty, setIsDirty] = useState(false)
-  // Refs let the router blocker see the latest state from the navigation that
-  // follows a successful save, before React can commit the next render.
-  const dirtyRef = useRef(false)
-  const allowNavigationRef = useRef(false)
-
-  const blocker = useBlocker(() => dirtyRef.current && !allowNavigationRef.current)
-
-  useEffect(() => {
-    if (!isDirty) return
-
-    function handleBeforeUnload(event: BeforeUnloadEvent) {
-      if (allowNavigationRef.current) return
-      event.preventDefault()
-      event.returnValue = ''
-    }
-
-    window.addEventListener('beforeunload', handleBeforeUnload)
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
-  }, [isDirty])
-
-  function handleDirtyChange(dirty: boolean) {
-    dirtyRef.current = dirty
-    setIsDirty(dirty)
-  }
-
-  function handleGuardConfirm() {
-    allowNavigationRef.current = true
-    if (blocker.state === 'blocked') blocker.proceed()
-  }
-
-  function handleGuardOpenChange(open: boolean) {
-    if (open || allowNavigationRef.current) return
-    if (blocker.state === 'blocked') blocker.reset()
-  }
+  const guard = useUnsavedChangesGuard()
 
   function handleSubmit(draft: SurveyDraft): SurveyStorageResult<unknown> {
     if (surveyId === null) {
@@ -100,9 +66,7 @@ export function useSurveyEditPage(surveyIdParam: string | undefined) {
     const result = updateSurvey(surveyId, draft)
     if (!result.ok) return result
 
-    allowNavigationRef.current = true
-    dirtyRef.current = false
-    setIsDirty(false)
+    guard.allowNavigation()
     showToast(t('surveys.editPage.success'), { type: 'success' })
     navigate('/', { replace: true })
     return result
@@ -145,13 +109,13 @@ export function useSurveyEditPage(surveyIdParam: string | undefined) {
     surveyId,
     initialDraft: loadState.status === 'ready' ? loadState.draft : undefined,
     handleSubmit,
-    handleDirtyChange,
-    guardOpen: blocker.state === 'blocked',
-    guardTitle: t('surveys.editPage.unsavedChanges.title'),
-    guardDescription: t('surveys.editPage.unsavedChanges.description'),
-    guardConfirmLabel: t('surveys.editPage.unsavedChanges.confirm'),
-    guardCancelLabel: t('surveys.editPage.unsavedChanges.cancel'),
-    handleGuardConfirm,
-    handleGuardOpenChange,
+    handleDirtyChange: guard.handleDirtyChange,
+    guardOpen: guard.guardOpen,
+    guardTitle: t('surveys.unsavedChanges.title'),
+    guardDescription: t('surveys.unsavedChanges.description'),
+    guardConfirmLabel: t('surveys.unsavedChanges.confirm'),
+    guardCancelLabel: t('surveys.unsavedChanges.cancel'),
+    handleGuardConfirm: guard.handleGuardConfirm,
+    handleGuardOpenChange: guard.handleGuardOpenChange,
   }
 }

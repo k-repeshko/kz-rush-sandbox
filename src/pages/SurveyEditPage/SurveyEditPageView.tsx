@@ -1,8 +1,9 @@
-import { ConfirmDialog, PageHeader, Result } from '@kz-rush/site-ui'
+import { PageHeader, Result } from '@kz-rush/site-ui'
 import './SurveyEditPage.scss'
 import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
 import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
 import { SurveyForm } from '../../components/surveys/SurveyForm/index.ts'
+import { UnsavedChangesDialog } from '../../components/surveys/UnsavedChangesDialog/index.ts'
 import type { SurveyEditPageViewProps } from './types.ts'
 
 export function SurveyEditPageView(page: SurveyEditPageViewProps) {
@@ -38,30 +39,15 @@ export function SurveyEditPageView(page: SurveyEditPageViewProps) {
         onSubmit={page.handleSubmit}
         onDirtyChange={page.handleDirtyChange}
       />
-      {page.guardOpen ? (
-        <ConfirmDialog
-          open
-          onOpenChange={page.handleGuardOpenChange}
-          title={page.guardTitle}
-          description={page.guardDescription}
-          confirmLabel={page.guardConfirmLabel}
-          cancelLabel={page.guardCancelLabel}
-          confirmVariant="destructive"
-          onConfirm={page.handleGuardConfirm}
-        >
-          {(triggerProps) => (
-            // ConfirmDialog always renders a trigger. The router blocker opens
-            // this dialog, so its trigger stays hidden and out of the tab order.
-            <button
-              type="button"
-              aria-hidden="true"
-              tabIndex={-1}
-              hidden
-              {...triggerProps}
-            />
-          )}
-        </ConfirmDialog>
-      ) : null}
+      <UnsavedChangesDialog
+        open={page.guardOpen}
+        onOpenChange={page.handleGuardOpenChange}
+        onConfirm={page.handleGuardConfirm}
+        title={page.guardTitle}
+        description={page.guardDescription}
+        confirmLabel={page.guardConfirmLabel}
+        cancelLabel={page.guardCancelLabel}
+      />
     </div>
   )
 }

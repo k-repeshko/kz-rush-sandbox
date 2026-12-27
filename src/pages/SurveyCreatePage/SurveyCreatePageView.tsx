@@ -3,6 +3,7 @@ import './SurveyCreatePage.scss'
 import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
 import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
 import { SurveyForm } from '../../components/surveys/SurveyForm/index.ts'
+import { UnsavedChangesDialog } from '../../components/surveys/UnsavedChangesDialog/index.ts'
 import type { SurveyCreatePageViewProps } from './types.ts'
 
 export function SurveyCreatePageView(page: SurveyCreatePageViewProps) {
@@ -22,6 +23,16 @@ export function SurveyCreatePageView(page: SurveyCreatePageViewProps) {
         layout="wizard"
         submitLabel={page.submitLabel}
         onSubmit={page.handleSubmit}
+        onDirtyChange={page.handleDirtyChange}
+      />
+      <UnsavedChangesDialog
+        open={page.guardOpen}
+        onOpenChange={page.handleGuardOpenChange}
+        onConfirm={page.handleGuardConfirm}
+        title={page.guardTitle}
+        description={page.guardDescription}
+        confirmLabel={page.guardConfirmLabel}
+        cancelLabel={page.guardCancelLabel}
       />
     </div>
   )
