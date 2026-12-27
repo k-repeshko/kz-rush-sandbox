@@ -6,7 +6,6 @@ import {
   DataTable,
   DataTableColumnVisibility,
   DataTableToolbar,
-  EmptyState,
   FormattedDateTime,
   PageHeader,
   Pagination,
@@ -121,12 +120,6 @@ export function SurveysPage() {
             </Button>
           }
         />
-      ) : page.pageCount === 0 ? (
-        <EmptyState
-          title={page.emptyTitle}
-          description={page.emptyDescription}
-          action={<RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>}
-        />
       ) : (
         <>
           <DataTableToolbar
@@ -146,6 +139,11 @@ export function SurveysPage() {
             sorting={page.sorting}
             onSortChange={page.handleSortChange}
             columnVisibility={{ visibleColumns: page.visibleColumns }}
+            emptyTitle={page.emptyTitle}
+            emptyDescription={page.emptyDescription}
+            emptyAction={
+              <RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>
+            }
           />
           {page.pageCount > 1 && (
             <Pagination
