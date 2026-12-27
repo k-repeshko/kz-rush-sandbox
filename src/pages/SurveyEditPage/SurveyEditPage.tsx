@@ -1,6 +1,7 @@
 import { ConfirmDialog, PageHeader, Result } from '@kz-rush/site-ui'
 import { useParams } from 'react-router-dom'
 import './styles.css'
+import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
 import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
 import { SurveyForm } from '../../components/surveys/SurveyForm/index.ts'
 import { useSurveyEditPage } from './SurveyEditPage.logic.ts'
@@ -16,12 +17,15 @@ function SurveyEditPageContent({ surveyId }: { surveyId: string | undefined }) {
 
   if (page.problem !== null) {
     return (
-      <Result
-        status="error"
-        title={page.problem.title}
-        description={page.problem.description}
-        actions={<RouteButtonLink to="/">{page.backLabel}</RouteButtonLink>}
-      />
+      <div className="survey-edit-page">
+        <PageBreadcrumbs items={page.breadcrumbs} />
+        <Result
+          status="error"
+          title={page.problem.title}
+          description={page.problem.description}
+          actions={<RouteButtonLink to="/">{page.backLabel}</RouteButtonLink>}
+        />
+      </div>
     )
   }
 
@@ -30,6 +34,7 @@ function SurveyEditPageContent({ surveyId }: { surveyId: string | undefined }) {
       <PageHeader
         title={page.title}
         description={page.description}
+        breadcrumbs={<PageBreadcrumbs items={page.breadcrumbs} />}
         actions={
           <RouteButtonLink to="/" variant="outline">
             {page.cancelLabel}

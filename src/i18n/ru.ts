@@ -7,6 +7,7 @@ export const ru = {
   },
   navigation: {
     label: 'Основная навигация',
+    breadcrumbs: 'Навигационная цепочка',
     surveys: 'Опросы',
   },
   language: {

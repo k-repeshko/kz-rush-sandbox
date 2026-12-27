@@ -11,6 +11,7 @@ import {
 } from '@kz-rush/site-ui'
 import type { DataTableColumn } from '@kz-rush/site-ui'
 import './styles.css'
+import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
 import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
 import { RouteLink } from '../../components/routing/RouteLink/index.ts'
 import { SURVEYS_SORTING, useSurveysPage } from './SurveysPage.logic.ts'
@@ -89,6 +90,7 @@ export function SurveysPage() {
       <PageHeader
         title={page.pageTitle}
         description={page.pageDescription}
+        breadcrumbs={<PageBreadcrumbs items={page.breadcrumbs} />}
         actions={<RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>}
       />
 

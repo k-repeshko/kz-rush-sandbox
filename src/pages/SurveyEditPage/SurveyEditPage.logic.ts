@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useBlocker, useNavigate } from 'react-router-dom'
 import { showToast } from '@kz-rush/site-ui'
+import type { PageBreadcrumb } from '../../components/routing/PageBreadcrumbs/index.ts'
 import { useI18n } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { getSurvey, updateSurvey } from '../../storage/surveys/index.ts'
@@ -107,6 +108,11 @@ export function useSurveyEditPage(surveyIdParam: string | undefined) {
     return result
   }
 
+  const breadcrumbs: PageBreadcrumb[] = [
+    { label: t('navigation.surveys'), to: '/' },
+    { label: t('surveys.editPage.title') },
+  ]
+
   let problem: SurveyEditProblem | null = null
   if (loadState.status === 'invalid-id') {
     problem = {
@@ -135,6 +141,7 @@ export function useSurveyEditPage(surveyIdParam: string | undefined) {
     description: t('surveys.editPage.description'),
     cancelLabel: t('surveys.editPage.cancel'),
     submitLabel: t('surveys.editPage.submit'),
+    breadcrumbs,
     surveyId,
     initialDraft: loadState.status === 'ready' ? loadState.draft : undefined,
     handleSubmit,

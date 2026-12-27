@@ -5,6 +5,7 @@ export const en = {
   },
   navigation: {
     label: 'Main navigation',
+    breadcrumbs: 'Breadcrumb navigation',
     surveys: 'Surveys',
   },
   language: {

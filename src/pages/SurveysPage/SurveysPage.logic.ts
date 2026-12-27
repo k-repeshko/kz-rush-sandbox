@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { showToast } from '@kz-rush/site-ui'
 import type { BadgeVariant, DataTableSorting } from '@kz-rush/site-ui'
+import type { PageBreadcrumb } from '../../components/routing/PageBreadcrumbs/index.ts'
 import { useI18n } from '../../i18n/index.ts'
 import type { MessageKey } from '../../i18n/index.ts'
 import { deleteSurvey, listSurveys } from '../../storage/surveys/index.ts'
@@ -96,6 +97,8 @@ export function useSurveysPage() {
       ? t(STORAGE_ERROR_DESCRIPTION_KEYS[state.error.code] ?? 'surveys.error.generic')
       : ''
 
+  const breadcrumbs: PageBreadcrumb[] = [{ label: t('surveys.title') }]
+
   function reload() {
     setState(loadSurveys())
   }
@@ -150,6 +153,7 @@ export function useSurveysPage() {
     errorTitle: t('surveys.error.title'),
     errorDescription,
     retryLabel: t('surveys.error.retry'),
+    breadcrumbs,
     reload,
     handleDelete,
   }
