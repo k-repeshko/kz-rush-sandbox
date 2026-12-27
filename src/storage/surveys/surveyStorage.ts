@@ -8,14 +8,19 @@ import type {
   SurveyDraft,
   SurveyValidationIssue,
 } from '../../utils/surveys/index.ts'
+import {
+  STORAGE_ERROR_CODES,
+  readStorageItem,
+  serializeStorageValue,
+  writeStorageItem,
+} from '../local/index.ts'
+import type { StorageResult } from '../local/index.ts'
 
 export const SURVEY_STORAGE_KEY = 'kz-rush.surveys.v1'
 
 export const SURVEY_STORAGE_ERROR_CODES = [
-  'storage_unavailable',
+  ...STORAGE_ERROR_CODES,
   'malformed_data',
-  'quota_exceeded',
-  'write_failed',
   'validation_failed',
   'not_found',
 ] as const
@@ -29,35 +34,21 @@ export type SurveyStorageError = {
   cause?: unknown
 }
 
-export type SurveyStorageResult<Data> =
-  | { ok: true; data: Data }
-  | { ok: false; error: SurveyStorageError }
-
-type RawReadResult =
-  | { ok: true; raw: string | null }
-  | { ok: false; error: SurveyStorageError }
+export type SurveyStorageResult<Data> = StorageResult<Data, SurveyStorageError>
 
 type CollectionReadResult =
   | { ok: true; surveys: Survey[] }
   | { ok: false; error: SurveyStorageError }
 
-function readRawCollection(): RawReadResult {
-  if (typeof window === 'undefined') {
-    return { ok: false, error: { code: 'storage_unavailable' } }
-  }
-
-  try {
-    return { ok: true, raw: window.localStorage.getItem(SURVEY_STORAGE_KEY) }
-  } catch (error) {
-    return { ok: false, error: { code: 'storage_unavailable', cause: error } }
-  }
+function readRawCollection(): SurveyStorageResult<string | null> {
+  return readStorageItem(SURVEY_STORAGE_KEY)
 }
 
 function readCollection(): CollectionReadResult {
   const raw = readRawCollection()
   if (!raw.ok) return raw
 
-  const surveys = parseStoredSurveyCollection(raw.raw)
+  const surveys = parseStoredSurveyCollection(raw.data)
   if (surveys === null) {
     return { ok: false, error: { code: 'malformed_data' } }
   }
@@ -65,50 +56,14 @@ function readCollection(): CollectionReadResult {
   return { ok: true, surveys }
 }
 
-function isQuotaExceededError(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) return false
-
-  const { name, code } = error as { name?: unknown; code?: unknown }
-  return (
-    name === 'QuotaExceededError' ||
-    name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
-    code === 22 ||
-    code === 1014
-  )
-}
-
-function isSecurityError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    (error as { name?: unknown }).name === 'SecurityError'
-  )
-}
-
 function writeCollection(surveys: Survey[]): SurveyStorageError | null {
-  let serialized: string
-  try {
-    serialized = JSON.stringify(surveys)
-  } catch (error) {
-    return { code: 'write_failed', cause: error }
-  }
+  const serialized = serializeStorageValue(surveys)
+  if (!serialized.ok) return serialized.error
 
-  if (typeof window === 'undefined') {
-    return { code: 'storage_unavailable' }
-  }
+  const write = writeStorageItem(SURVEY_STORAGE_KEY, serialized.data)
+  if (!write.ok) return write.error
 
-  try {
-    window.localStorage.setItem(SURVEY_STORAGE_KEY, serialized)
-    return null
-  } catch (error) {
-    if (isQuotaExceededError(error)) {
-      return { code: 'quota_exceeded', cause: error }
-    }
-    if (isSecurityError(error)) {
-      return { code: 'storage_unavailable', cause: error }
-    }
-    return { code: 'write_failed', cause: error }
-  }
+  return null
 }
 
 /**

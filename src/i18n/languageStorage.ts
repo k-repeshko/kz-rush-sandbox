@@ -1,23 +1,17 @@
 import { isLanguage } from './types.ts'
 import type { Language } from './types.ts'
+import { readStorageItem, writeStorageItem } from '../storage/local/index.ts'
 
 export const LANGUAGE_STORAGE_KEY = 'kz-rush.i18n.language.v1'
 
 export function readStoredLanguage(): Language | null {
-  try {
-    const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY)
-    return isLanguage(stored) ? stored : null
-  } catch {
-    return null
-  }
+  const result = readStorageItem(LANGUAGE_STORAGE_KEY)
+  return result.ok && isLanguage(result.data) ? result.data : null
 }
 
 export function writeStoredLanguage(language: Language): void {
-  try {
-    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
-  } catch {
-    // Storage can be unavailable or full; the choice still applies to this session.
-  }
+  // Storage can be unavailable or full; the choice still applies to this session.
+  writeStorageItem(LANGUAGE_STORAGE_KEY, language)
 }
 
 function languageFromLocale(locale: string): Language | null {

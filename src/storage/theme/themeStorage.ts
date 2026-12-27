@@ -1,3 +1,5 @@
+import { readStorageItem, writeStorageItem } from '../local/index.ts'
+
 export const THEME_STORAGE_KEY = 'kz-rush.theme.v1'
 
 export const THEMES = ['light', 'dark'] as const
@@ -9,22 +11,11 @@ export function isTheme(value: unknown): value is Theme {
 }
 
 export function readStoredTheme(): Theme | null {
-  if (typeof window === 'undefined') return null
-
-  try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-    return isTheme(stored) ? stored : null
-  } catch {
-    return null
-  }
+  const result = readStorageItem(THEME_STORAGE_KEY)
+  return result.ok && isTheme(result.data) ? result.data : null
 }
 
 export function writeStoredTheme(theme: Theme): void {
-  if (typeof window === 'undefined') return
-
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme)
-  } catch {
-    // Storage can be unavailable or full; the choice still applies to this session.
-  }
+  // Storage can be unavailable or full; the choice still applies to this session.
+  writeStorageItem(THEME_STORAGE_KEY, theme)
 }
