@@ -5,6 +5,7 @@ import {
   ConfirmDialog,
   DataTable,
   DataTableColumnVisibility,
+  DataTableToolbar,
   EmptyState,
   FormattedDateTime,
   PageHeader,
@@ -121,14 +122,16 @@ export function SurveysPage() {
         />
       ) : (
         <>
-          <ActionGroup justify="end">
-            <DataTableColumnVisibility
-              columns={columns}
-              visibleColumns={page.visibleColumns}
-              onVisibilityChange={page.handleColumnVisibilityChange}
-              label={page.columnVisibilityLabel}
-            />
-          </ActionGroup>
+          <DataTableToolbar
+            end={
+              <DataTableColumnVisibility
+                columns={columns}
+                visibleColumns={page.visibleColumns}
+                onVisibilityChange={page.handleColumnVisibilityChange}
+                label={page.columnVisibilityLabel}
+              />
+            }
+          />
           <DataTable
             columns={columns}
             data={page.rows}
