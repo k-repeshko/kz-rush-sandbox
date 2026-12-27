@@ -1,4 +1,4 @@
-import { getEntityOptions } from '../entities/index.ts'
+import { getEntityOptions } from '../entity/index.ts'
 import { formatLocalDateTimeInput } from './drafts.ts'
 import { createDraftKey } from './serialization.ts'
 import { SURVEY_TYPES, isEntityQuestionType } from './types.ts'

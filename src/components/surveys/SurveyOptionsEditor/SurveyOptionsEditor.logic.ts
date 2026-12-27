@@ -1,11 +1,11 @@
 import { useI18n } from '../../../i18n/index.ts'
-import { getEntityOptions } from '../../../logic/entities/index.ts'
+import { getEntityOptions } from '../../../logic/entity/index.ts'
 import {
   createEmptyChoiceOption,
   createEmptyEntityOption,
   moveItem,
-} from '../../../logic/surveys/index.ts'
-import type { MoveDirection } from '../../../logic/surveys/index.ts'
+} from '../../../logic/survey/index.ts'
+import type { MoveDirection } from '../../../logic/survey/index.ts'
 import type { SurveyOptionRow, SurveyOptionsEditorProps } from './types.ts'
 
 export function useSurveyOptionsEditor({

@@ -9,7 +9,7 @@ import {
   SearchableSelect,
 } from '@kz-rush/site-ui'
 import './SurveyOptionsEditor.scss'
-import type { EntityOption } from '../../../logic/entities/index.ts'
+import type { EntityOption } from '../../../logic/entity/index.ts'
 import type { SurveyOptionsEditorViewProps } from './types.ts'
 
 export function SurveyOptionsEditorView(editor: SurveyOptionsEditorViewProps) {

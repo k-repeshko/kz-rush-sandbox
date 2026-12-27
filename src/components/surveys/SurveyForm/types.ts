@@ -1,5 +1,5 @@
 import type { SurveyStorageResult } from '../../../storage/surveys/index.ts'
-import type { SurveyDraft } from '../../../logic/surveys/index.ts'
+import type { SurveyDraft } from '../../../logic/survey/index.ts'
 import type { useSurveyForm } from './SurveyForm.logic.ts'
 
 export type SurveyFormSubmitHandler = (

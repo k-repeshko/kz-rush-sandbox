@@ -5,7 +5,7 @@ import { useUnsavedChangesGuard } from '../../hooks/unsavedChangesGuard/index.ts
 import { useI18n } from '../../i18n/index.ts'
 import { createSurvey } from '../../storage/surveys/index.ts'
 import type { SurveyStorageResult } from '../../storage/surveys/index.ts'
-import type { SurveyDraft } from '../../logic/surveys/index.ts'
+import type { SurveyDraft } from '../../logic/survey/index.ts'
 
 export function useSurveyCreatePage() {
   const { t } = useI18n()

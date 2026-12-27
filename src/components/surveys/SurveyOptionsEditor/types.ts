@@ -1,9 +1,9 @@
-import type { EntityOption } from '../../../logic/entities/index.ts'
+import type { EntityOption } from '../../../logic/entity/index.ts'
 import type {
   ChoiceQuestionType,
   EntityQuestionType,
   SurveyDraftOption,
-} from '../../../logic/surveys/index.ts'
+} from '../../../logic/survey/index.ts'
 import type { useSurveyOptionsEditor } from './SurveyOptionsEditor.logic.ts'
 
 export type SelectableQuestionType = ChoiceQuestionType | EntityQuestionType

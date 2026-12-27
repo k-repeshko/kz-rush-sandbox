@@ -15,7 +15,7 @@ import {
   toSurveyFormDraft,
   toUtcIsoString,
   validateSurveyDraft,
-} from '../../../logic/surveys/index.ts'
+} from '../../../logic/survey/index.ts'
 import type {
   MoveDirection,
   SurveyDraft,
@@ -23,7 +23,7 @@ import type {
   SurveyType,
   SurveyValidationCode,
   SurveyValidationIssue,
-} from '../../../logic/surveys/index.ts'
+} from '../../../logic/survey/index.ts'
 import type { WizardStep } from '../../wizard/WizardSteps/index.ts'
 import type { SurveyFormLayout, SurveyFormSubmitHandler } from './types.ts'
 

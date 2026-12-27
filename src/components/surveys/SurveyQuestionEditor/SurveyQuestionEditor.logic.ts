@@ -6,12 +6,12 @@ import {
   isQuestionType,
   isTextQuestionType,
   withQuestionType,
-} from '../../../logic/surveys/index.ts'
+} from '../../../logic/survey/index.ts'
 import type {
   MoveDirection,
   QuestionType,
   SurveyDraftOption,
-} from '../../../logic/surveys/index.ts'
+} from '../../../logic/survey/index.ts'
 import type { SelectableQuestionType } from '../SurveyOptionsEditor/index.ts'
 import type { SurveyQuestionEditorProps } from './types.ts'
 

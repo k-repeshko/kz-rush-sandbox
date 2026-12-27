@@ -1,4 +1,4 @@
-import type { EntityQuestionType } from '../surveys/index.ts'
+import type { EntityQuestionType } from '../survey/index.ts'
 import { getMapLabel, MAPS } from '../map/index.ts'
 import { getUserLabel, USERS } from '../user/index.ts'
 import type { EntityOption } from './types.ts'
