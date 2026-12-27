@@ -20,7 +20,11 @@ export function SurveyCreatePage() {
           </RouteButtonLink>
         }
       />
-      <SurveyForm submitLabel={page.submitLabel} onSubmit={page.handleSubmit} />
+      <SurveyForm
+        layout="wizard"
+        submitLabel={page.submitLabel}
+        onSubmit={page.handleSubmit}
+      />
     </div>
   )
 }

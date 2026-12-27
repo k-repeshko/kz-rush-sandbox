@@ -24,6 +24,7 @@ import type {
   SurveyValidationCode,
   SurveyValidationIssue,
 } from '../../../utils/surveys/index.ts'
+import type { WizardStep } from '../../wizard/WizardSteps/index.ts'
 import type { SurveyFormSubmitHandler } from './types.ts'
 
 const SURVEY_TYPE_LABEL_KEYS: Record<SurveyType, MessageKey> = {
@@ -63,6 +64,8 @@ const STORAGE_ERROR_MESSAGE_KEYS: Record<SurveyStorageErrorCode, MessageKey> = {
   not_found: 'surveys.editor.error.not_found',
 }
 
+export const SURVEY_DETAILS_STEP_ID = 'survey-details'
+
 function mergeValidationIssues(
   draftIssues: SurveyValidationIssue[],
   submitIssues: SurveyValidationIssue[],
@@ -78,6 +81,40 @@ function mergeValidationIssues(
   }
 
   return merged
+}
+
+function issueBelongsToSurveyStep(path: string, stepIndex: number): boolean {
+  return path.startsWith(`steps[${stepIndex}]`)
+}
+
+function issueBelongsToDetails(path: string, stepCount: number): boolean {
+  for (let index = 0; index < stepCount; index += 1) {
+    if (issueBelongsToSurveyStep(path, index)) return false
+  }
+  return true
+}
+
+function wizardStepStatus(
+  showValidation: boolean,
+  hasIssues: boolean,
+): WizardStep['status'] {
+  if (!showValidation) return 'in-progress'
+  return hasIssues ? 'error' : 'success'
+}
+
+export function findFirstInvalidWizardStepId(
+  issues: readonly SurveyValidationIssue[],
+  steps: readonly Pick<SurveyDraftStep, 'key'>[],
+): string | null {
+  if (issues.some((issue) => issueBelongsToDetails(issue.path, steps.length))) {
+    return SURVEY_DETAILS_STEP_ID
+  }
+
+  const invalidStep = steps.find((_, index) =>
+    issues.some((issue) => issueBelongsToSurveyStep(issue.path, index)),
+  )
+
+  return invalidStep === undefined ? null : invalidStep.key
 }
 
 function hasSameContent(left: SurveyDraft, right: SurveyDraft): boolean {
@@ -99,6 +136,7 @@ export function useSurveyForm(
   const [showValidation, setShowValidation] = useState(false)
   const [submitError, setSubmitError] = useState<SurveyStorageError | null>(null)
   const [submitIssues, setSubmitIssues] = useState<SurveyValidationIssue[]>([])
+  const [activeStepId, setActiveStepId] = useState<string>(SURVEY_DETAILS_STEP_ID)
 
   const draftIssues = showValidation ? validateSurveyDraft(draft) : []
   const issues = mergeValidationIssues(draftIssues, showValidation ? submitIssues : [])
@@ -116,6 +154,30 @@ export function useSurveyForm(
 
   const storageErrorMessage =
     submitError === null ? null : t(STORAGE_ERROR_MESSAGE_KEYS[submitError.code])
+
+  const detailsWizardStep: WizardStep = {
+    id: SURVEY_DETAILS_STEP_ID,
+    label: t('surveys.editor.detailsTitle'),
+    status: wizardStepStatus(
+      showValidation,
+      issues.some((issue) => issueBelongsToDetails(issue.path, draft.steps.length)),
+    ),
+  }
+
+  const stepWizardSteps: WizardStep[] = draft.steps.map((step, index) => {
+    const title = step.title.trim()
+    return {
+      id: step.key,
+      label:
+        title === ''
+          ? t('surveys.editor.steps.title', { index: index + 1 })
+          : title,
+      status: wizardStepStatus(
+        showValidation,
+        issues.some((issue) => issueBelongsToSurveyStep(issue.path, index)),
+      ),
+    }
+  })
 
   const surveyTypeOptions = SURVEY_TYPES.map((type) => ({
     value: type,
@@ -157,10 +219,12 @@ export function useSurveyForm(
   }
 
   function handleAddStep() {
+    const newStep = createDefaultStep()
     updateDraft((current) => ({
       ...current,
-      steps: [...current.steps, createDefaultStep()],
+      steps: [...current.steps, newStep],
     }))
+    setActiveStepId(newStep.key)
   }
 
   function handleStepChange(stepIndex: number, step: SurveyDraftStep) {
@@ -173,10 +237,21 @@ export function useSurveyForm(
   }
 
   function handleRemoveStep(stepIndex: number) {
+    const removedStep = draft.steps[stepIndex]
+    if (removedStep === undefined) return
+
+    const previousStep = stepIndex > 0 ? draft.steps[stepIndex - 1] : undefined
+
     updateDraft((current) => ({
       ...current,
       steps: current.steps.filter((_, index) => index !== stepIndex),
     }))
+
+    if (activeStepId === removedStep.key) {
+      setActiveStepId(
+        previousStep === undefined ? SURVEY_DETAILS_STEP_ID : previousStep.key,
+      )
+    }
   }
 
   function handleMoveStep(stepIndex: number, direction: MoveDirection) {
@@ -186,13 +261,19 @@ export function useSurveyForm(
     }))
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    if (validateSurveyDraft(draft).length > 0) {
+  function submitDraft() {
+    const validationIssues = validateSurveyDraft(draft)
+    if (validationIssues.length > 0) {
       setShowValidation(true)
       setSubmitError(null)
       setSubmitIssues([])
+      const firstInvalidStepId = findFirstInvalidWizardStepId(
+        validationIssues,
+        draft.steps,
+      )
+      if (firstInvalidStepId !== null) {
+        setActiveStepId(firstInvalidStepId)
+      }
       return
     }
 
@@ -206,12 +287,36 @@ export function useSurveyForm(
 
     setShowValidation(true)
     setSubmitError(result.error)
-    setSubmitIssues(result.error.issues ?? [])
+    const resultIssues = result.error.issues ?? []
+    setSubmitIssues(resultIssues)
+    const firstInvalidStepId = findFirstInvalidWizardStepId(
+      resultIssues,
+      draft.steps,
+    )
+    if (firstInvalidStepId !== null) {
+      setActiveStepId(firstInvalidStepId)
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    submitDraft()
+  }
+
+  function handleWizardStepChange(stepId: string) {
+    setActiveStepId(stepId)
+  }
+
+  function handleWizardSave() {
+    submitDraft()
   }
 
   return {
     language,
     draft,
+    activeStepId,
+    detailsWizardStep,
+    stepWizardSteps,
     fieldErrors,
     validationMessages,
     validationTitle: t('surveys.editor.validation.title'),
@@ -248,5 +353,7 @@ export function useSurveyForm(
     handleRemoveStep,
     handleMoveStep,
     handleSubmit,
+    handleWizardStepChange,
+    handleWizardSave,
   }
 }

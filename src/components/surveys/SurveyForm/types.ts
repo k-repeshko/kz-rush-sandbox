@@ -5,10 +5,17 @@ export type SurveyFormSubmitHandler = (
   draft: SurveyDraft,
 ) => SurveyStorageResult<unknown>
 
+export type SurveyFormLayout = 'stacked' | 'wizard'
+
 export type SurveyFormProps = {
   /** Optional prefilled working copy for editing. Defaults to a new survey. */
   initialDraft?: SurveyDraft
   submitLabel: string
+  /**
+   * `'wizard'` shows one survey part at a time; `'stacked'` (the default)
+   * shows the whole form at once.
+   */
+  layout?: SurveyFormLayout
   /**
    * Called only after the draft passes validation and normalization. The page
    * decides whether the clean record is created or updated.
