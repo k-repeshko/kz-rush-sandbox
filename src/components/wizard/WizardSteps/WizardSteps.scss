@@ -81,12 +81,22 @@
   border: 1px solid var(--rush-color-input);
   border-radius: 50%;
   background: transparent;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.wizard-steps__item[data-status='success'] .wizard-steps__marker,
+.wizard-steps__item[data-status='success'] .wizard-steps__marker {
+  border-color: var(--wizard-step-strong);
+  background: var(--wizard-step-strong);
+  color: var(--rush-color-success-foreground);
+}
+
 .wizard-steps__item[data-status='error'] .wizard-steps__marker {
   border-color: var(--wizard-step-strong);
   background: var(--wizard-step-strong);
+  color: var(--rush-color-destructive-foreground);
 }
 
 .wizard-steps__text {
