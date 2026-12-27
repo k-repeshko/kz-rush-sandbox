@@ -1,4 +1,7 @@
-import type { Country, Game, Map, User } from './types.ts'
+import type { Country } from '../country/index.ts'
+import type { Game } from '../game/index.ts'
+import type { Map } from '../map/index.ts'
+import type { User } from '../user/index.ts'
 
 const russia: Country = {
   id: 1,

@@ -1,12 +1,8 @@
 import type { EntityQuestionType } from '../surveys/index.ts'
 import { MAPS, USERS } from './fixtures.ts'
-import type { Map, User } from './types.ts'
-
-export type EntityOption = {
-  id: number
-  label: string
-  avatar: string | null
-}
+import type { Map } from '../map/index.ts'
+import type { User } from '../user/index.ts'
+import type { EntityOption } from './types.ts'
 
 export function getUserLabel(user: User): string {
   return user.renderable_name ?? user.name
