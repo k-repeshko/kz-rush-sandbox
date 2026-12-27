@@ -59,6 +59,16 @@ export const en = {
       poll: 'Poll',
       vote: 'Vote',
     },
+    filters: {
+      searchLabel: 'Search surveys by title',
+      searchPlaceholder: 'Search by title...',
+      typeLabel: 'Filter by survey type',
+      allTypes: 'All types',
+    },
+    filteredEmpty: {
+      title: 'No surveys found',
+      description: 'Try changing the search text or type filter.',
+    },
     edit: 'Edit',
     editLabel: 'Edit survey: {title}',
     delete: 'Delete',

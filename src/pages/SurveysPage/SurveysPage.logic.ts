@@ -69,9 +69,12 @@ export const SURVEYS_COLUMN_IDS = [
 
 export type SurveyColumnId = (typeof SURVEYS_COLUMN_IDS)[number]
 
+export type SurveyTypeFilter = SurveyType | ''
+
 export type SurveyRow = {
   id: number
   title: string
+  surveyType: SurveyType
   typeLabel: string
   typeBadgeVariant: BadgeVariant
   startsAt: string
@@ -81,6 +84,26 @@ export type SurveyRow = {
   editLabel: string
   deleteLabel: string
   deleteDescription: string
+}
+
+export function parseSurveyTypeFilter(value: string): SurveyTypeFilter {
+  return value === 'poll' || value === 'vote' ? value : ''
+}
+
+export function filterSurveyRows(
+  rows: readonly SurveyRow[],
+  searchQuery: string,
+  typeFilter: SurveyTypeFilter,
+): SurveyRow[] {
+  const normalizedQuery = searchQuery.trim().toLowerCase()
+
+  return rows.filter((row) => {
+    const matchesSearch =
+      normalizedQuery === '' || row.title.toLowerCase().includes(normalizedQuery)
+    const matchesType = typeFilter === '' || row.surveyType === typeFilter
+
+    return matchesSearch && matchesType
+  })
 }
 
 export function sortSurveyRows(
@@ -157,32 +180,40 @@ export function useSurveysPage() {
   const [state, setState] = useState<SurveysLoadState>(loadSurveys)
   const [sorting, setSorting] = useState<DataTableSorting>(SURVEYS_SORTING)
   const [page, setPage] = useState(1)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [typeFilter, setTypeFilter] = useState<SurveyTypeFilter>('')
   const [visibleColumns, setVisibleColumns] = useState<Set<string>>(
     () => new Set<string>(SURVEYS_COLUMN_IDS),
   )
 
+  function mapSurveyRows(surveys: Survey[]): SurveyRow[] {
+    return surveys.map((survey) => ({
+      id: survey.id,
+      title: survey.survey.title,
+      surveyType: survey.survey.type,
+      typeLabel: t(SURVEY_TYPE_LABEL_KEYS[survey.survey.type]),
+      typeBadgeVariant: SURVEY_TYPE_BADGE_VARIANTS[survey.survey.type],
+      startsAt: survey.survey.starts_at,
+      endsAt: survey.survey.ends_at,
+      updatedAt: survey.updated_at,
+      editTo: `/surveys/${survey.id}/edit`,
+      editLabel: t('surveys.editLabel', { title: survey.survey.title }),
+      deleteLabel: t('surveys.deleteLabel', { title: survey.survey.title }),
+      deleteDescription: t('surveys.deleteDialog.description', {
+        title: survey.survey.title,
+      }),
+    }))
+  }
+
   const unorderedRows: SurveyRow[] =
-    state.status === 'ready'
-      ? state.surveys.map((survey) => ({
-          id: survey.id,
-          title: survey.survey.title,
-          typeLabel: t(SURVEY_TYPE_LABEL_KEYS[survey.survey.type]),
-          typeBadgeVariant: SURVEY_TYPE_BADGE_VARIANTS[survey.survey.type],
-          startsAt: survey.survey.starts_at,
-          endsAt: survey.survey.ends_at,
-          updatedAt: survey.updated_at,
-          editTo: `/surveys/${survey.id}/edit`,
-          editLabel: t('surveys.editLabel', { title: survey.survey.title }),
-          deleteLabel: t('surveys.deleteLabel', { title: survey.survey.title }),
-          deleteDescription: t('surveys.deleteDialog.description', {
-            title: survey.survey.title,
-          }),
-        }))
-      : []
-  const sortedRows = sortSurveyRows(unorderedRows, sorting, language)
+    state.status === 'ready' ? mapSurveyRows(state.surveys) : []
+  const filteredRows = filterSurveyRows(unorderedRows, searchQuery, typeFilter)
+  const sortedRows = sortSurveyRows(filteredRows, sorting, language)
   const pageCount = getSurveyPageCount(sortedRows.length)
   const currentPage = clampSurveyPage(page, pageCount)
   const rows = sliceSurveyPage(sortedRows, currentPage)
+  const isFilteredEmpty =
+    state.status === 'ready' && state.surveys.length > 0 && filteredRows.length === 0
 
   const errorDescription =
     state.status === 'error'
@@ -191,16 +222,22 @@ export function useSurveysPage() {
 
   const breadcrumbs: PageBreadcrumb[] = [{ label: t('surveys.title') }]
 
+  function getFilteredSurveyPageCount(surveys: Survey[]): number {
+    return getSurveyPageCount(
+      filterSurveyRows(mapSurveyRows(surveys), searchQuery, typeFilter).length,
+    )
+  }
+
   function applyLoadState(nextState: SurveysLoadState) {
     setState(nextState)
     const nextPageCount =
-      nextState.status === 'ready' ? getSurveyPageCount(nextState.surveys.length) : 0
+      nextState.status === 'ready' ? getFilteredSurveyPageCount(nextState.surveys) : 0
     setPage((current) => clampSurveyPage(current, nextPageCount))
   }
 
   function applyReadySurveys(surveys: Survey[]) {
     setState({ status: 'ready', surveys })
-    const nextPageCount = getSurveyPageCount(surveys.length)
+    const nextPageCount = getFilteredSurveyPageCount(surveys)
     setPage((current) => clampSurveyPage(current, nextPageCount))
   }
 
@@ -219,6 +256,16 @@ export function useSurveysPage() {
 
   function handlePageChange(next: number) {
     setPage(clampSurveyPage(next, pageCount))
+  }
+
+  function handleSearchChange(next: string) {
+    setSearchQuery(next)
+    setPage(1)
+  }
+
+  function handleTypeFilterChange(next: string) {
+    setTypeFilter(parseSurveyTypeFilter(next))
+    setPage(1)
   }
 
   function handleGenerate() {
@@ -280,6 +327,17 @@ export function useSurveysPage() {
     pageDescription: t('surveys.description'),
     createLabel: t('surveys.create'),
     generateLabel: t('surveys.generator.label'),
+    searchQuery,
+    typeFilter,
+    searchLabel: t('surveys.filters.searchLabel'),
+    searchPlaceholder: t('surveys.filters.searchPlaceholder'),
+    typeFilterLabel: t('surveys.filters.typeLabel'),
+    allTypesLabel: t('surveys.filters.allTypes'),
+    pollTypeLabel: t('surveys.types.poll'),
+    voteTypeLabel: t('surveys.types.vote'),
+    isFilteredEmpty,
+    filteredEmptyTitle: t('surveys.filteredEmpty.title'),
+    filteredEmptyDescription: t('surveys.filteredEmpty.description'),
     columns: {
       title: t('surveys.table.title'),
       type: t('surveys.table.type'),
@@ -311,5 +369,7 @@ export function useSurveysPage() {
     handleColumnVisibilityChange,
     handleSortChange,
     handlePageChange,
+    handleSearchChange,
+    handleTypeFilterChange,
   }
 }

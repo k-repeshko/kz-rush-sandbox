@@ -9,3 +9,11 @@
   align-self: flex-end;
   max-width: 100%;
 }
+
+.surveys-page__search-control {
+  width: min(100%, 18rem);
+}
+
+.surveys-page__type-filter {
+  width: min(100%, 10rem);
+}

@@ -7,9 +7,11 @@ import {
   DataTableColumnVisibility,
   DataTableToolbar,
   FormattedDateTime,
+  Input,
   PageHeader,
   Pagination,
   Result,
+  Select,
 } from '@kz-rush/site-ui'
 import type { DataTableColumn } from '@kz-rush/site-ui'
 import './SurveysPage.scss'
@@ -99,7 +101,6 @@ export function SurveysPageView(page: SurveysPageViewProps) {
         breadcrumbs={<PageBreadcrumbs items={page.breadcrumbs} />}
         actions={
           <ActionGroup wrap>
-            <RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>
             <Button type="button" variant="outline" onClick={page.handleGenerate}>
               {page.generateLabel}
             </Button>
@@ -121,13 +122,44 @@ export function SurveysPageView(page: SurveysPageViewProps) {
       ) : (
         <>
           <DataTableToolbar
+            start={
+              <>
+                <div className="surveys-page__search-control">
+                  <Input
+                    type="search"
+                    value={page.searchQuery}
+                    onChange={(event) =>
+                      page.handleSearchChange(event.currentTarget.value)
+                    }
+                    placeholder={page.searchPlaceholder}
+                    aria-label={page.searchLabel}
+                  />
+                </div>
+                <div className="surveys-page__type-filter">
+                  <Select
+                    value={page.typeFilter}
+                    aria-label={page.typeFilterLabel}
+                    onChange={(event) =>
+                      page.handleTypeFilterChange(event.currentTarget.value)
+                    }
+                  >
+                    <option value="">{page.allTypesLabel}</option>
+                    <option value="poll">{page.pollTypeLabel}</option>
+                    <option value="vote">{page.voteTypeLabel}</option>
+                  </Select>
+                </div>
+              </>
+            }
             end={
-              <DataTableColumnVisibility
-                columns={columns}
-                visibleColumns={page.visibleColumns}
-                onVisibilityChange={page.handleColumnVisibilityChange}
-                label={page.columnVisibilityLabel}
-              />
+              <>
+                <DataTableColumnVisibility
+                  columns={columns}
+                  visibleColumns={page.visibleColumns}
+                  onVisibilityChange={page.handleColumnVisibilityChange}
+                  label={page.columnVisibilityLabel}
+                />
+                <RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>
+              </>
             }
           />
           <DataTable
@@ -137,10 +169,11 @@ export function SurveysPageView(page: SurveysPageViewProps) {
             sorting={page.sorting}
             onSortChange={page.handleSortChange}
             columnVisibility={{ visibleColumns: page.visibleColumns }}
-            emptyTitle={page.emptyTitle}
-            emptyDescription={page.emptyDescription}
-            emptyAction={
-              <RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>
+            emptyTitle={page.isFilteredEmpty ? page.filteredEmptyTitle : page.emptyTitle}
+            emptyDescription={
+              page.isFilteredEmpty
+                ? page.filteredEmptyDescription
+                : page.emptyDescription
             }
           />
           {page.pageCount > 1 && (

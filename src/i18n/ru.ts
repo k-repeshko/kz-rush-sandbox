@@ -61,6 +61,16 @@ export const ru = {
       poll: 'Опрос',
       vote: 'Голосование',
     },
+    filters: {
+      searchLabel: 'Поиск опросов по названию',
+      searchPlaceholder: 'Поиск по названию...',
+      typeLabel: 'Фильтр по типу опроса',
+      allTypes: 'Все типы',
+    },
+    filteredEmpty: {
+      title: 'Опросы не найдены',
+      description: 'Измените поисковый запрос или тип опроса.',
+    },
     edit: 'Редактировать',
     editLabel: 'Редактировать опрос: {title}',
     delete: 'Удалить',
