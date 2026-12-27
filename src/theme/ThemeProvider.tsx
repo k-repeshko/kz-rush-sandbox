@@ -1,10 +1,6 @@
-import type { ReactNode } from 'react'
 import { ThemeContext } from './context.ts'
 import { useThemeProviderValue } from './ThemeProvider.logic.ts'
-
-type ThemeProviderProps = {
-  children: ReactNode
-}
+import type { ThemeProviderProps } from './types.ts'
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
   const value = useThemeProviderValue()
