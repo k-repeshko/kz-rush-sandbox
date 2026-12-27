@@ -1,6 +1,7 @@
 :root {
-  /* Survey pages need more room than the default focused-page width. */
-  --rush-standalone-content-width: 72rem;
+  /* Survey pages need more room than the default focused-page width, but the
+     layout must be allowed to shrink below the viewport at narrow widths. */
+  --rush-standalone-content-width: min(72rem, calc(100vw - 2rem));
 }
 
 body {

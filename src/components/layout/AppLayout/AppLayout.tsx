@@ -7,6 +7,7 @@ import {
 } from '@kz-rush/site-ui'
 import { Outlet } from 'react-router-dom'
 import { LanguageSwitch } from '../LanguageSwitch/index.ts'
+import { ThemeSwitch } from '../ThemeSwitch/index.ts'
 import { RouteLink } from '../../routing/RouteLink/index.ts'
 import { useAppLayout } from './AppLayout.logic.ts'
 
@@ -27,7 +28,10 @@ export function AppLayout() {
               </ActionGroup>
             </nav>
           </ActionGroup>
-          <LanguageSwitch />
+          <ActionGroup align="center" wrap>
+            <ThemeSwitch />
+            <LanguageSwitch />
+          </ActionGroup>
         </ActionGroup>
       </StandaloneLayoutHeader>
 

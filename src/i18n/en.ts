@@ -13,6 +13,11 @@ export const en = {
     english: 'English',
     russian: 'Русский',
   },
+  theme: {
+    label: 'Theme',
+    light: 'Light',
+    dark: 'Dark',
+  },
   footer: {
     copyright: '© {year} KZ-Rush',
   },

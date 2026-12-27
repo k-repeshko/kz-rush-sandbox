@@ -15,6 +15,11 @@ export const ru = {
     english: 'English',
     russian: 'Русский',
   },
+  theme: {
+    label: 'Тема',
+    light: 'Светлая',
+    dark: 'Тёмная',
+  },
   footer: {
     copyright: '© {year} KZ-Rush',
   },
