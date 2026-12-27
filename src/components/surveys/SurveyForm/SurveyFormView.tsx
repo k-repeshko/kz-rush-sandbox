@@ -162,7 +162,7 @@ export function SurveyFormView(props: SurveyFormViewProps) {
 
   const validationAlert =
     form.validationMessages.length > 0 ? (
-      <Alert variant="destructive">
+      <Alert variant="destructive" className="survey-form__alert">
         <AlertTitle>{form.validationTitle}</AlertTitle>
         <AlertList messages={form.validationMessages} />
       </Alert>
@@ -170,7 +170,7 @@ export function SurveyFormView(props: SurveyFormViewProps) {
 
   const storageErrorAlert =
     form.storageErrorMessage !== null ? (
-      <Alert variant="destructive">
+      <Alert variant="destructive" className="survey-form__alert">
         <AlertTitle>{form.storageErrorTitle}</AlertTitle>
         <AlertDescription>{form.storageErrorMessage}</AlertDescription>
       </Alert>

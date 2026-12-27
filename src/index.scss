@@ -2,6 +2,10 @@
   /* Survey pages need more room than the default focused-page width, but the
      layout must be allowed to shrink below the viewport at narrow widths. */
   --rush-standalone-content-width: min(72rem, calc(100vw - 2rem));
+  /* Dialog's overlay is 100% wide plus its padding under content-box sizing,
+     so keep the gutter in the dialog width instead of the overlay padding. */
+  --rush-dialog-viewport-padding: 0px;
+  --rush-dialog-width: min(32rem, calc(100vw - 2rem));
 }
 
 body {

@@ -5,6 +5,12 @@
   min-width: 0;
 }
 
+/* Alert's width:100% plus its padding uses the default content-box sizing,
+   which made the validation alert wider than its form on narrow screens. */
+.survey-form__alert {
+  box-sizing: border-box;
+}
+
 .survey-form__fields {
   display: flex;
   flex-direction: column;
