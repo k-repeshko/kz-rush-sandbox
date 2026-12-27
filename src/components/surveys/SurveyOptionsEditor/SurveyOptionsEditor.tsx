@@ -8,6 +8,7 @@ import {
   Input,
   SearchableSelect,
 } from '@kz-rush/site-ui'
+import './styles.css'
 import type { EntityOption } from '../../../utils/entities/index.ts'
 import { useSurveyOptionsEditor } from './SurveyOptionsEditor.logic.ts'
 import type { SurveyOptionsEditorProps } from './types.ts'

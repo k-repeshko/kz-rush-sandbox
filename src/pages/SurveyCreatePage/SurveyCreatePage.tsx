@@ -1,4 +1,5 @@
 import { PageHeader } from '@kz-rush/site-ui'
+import './styles.css'
 import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
 import { SurveyForm } from '../../components/surveys/SurveyForm/index.ts'
 import { useSurveyCreatePage } from './SurveyCreatePage.logic.ts'

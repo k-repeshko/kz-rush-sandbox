@@ -1,5 +1,6 @@
 import { ConfirmDialog, PageHeader, Result } from '@kz-rush/site-ui'
 import { useParams } from 'react-router-dom'
+import './styles.css'
 import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
 import { SurveyForm } from '../../components/surveys/SurveyForm/index.ts'
 import { useSurveyEditPage } from './SurveyEditPage.logic.ts'

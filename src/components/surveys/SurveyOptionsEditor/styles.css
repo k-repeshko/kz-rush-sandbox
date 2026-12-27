@@ -1,0 +1,71 @@
+.survey-options-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.survey-options-editor__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.survey-options-editor__title {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.survey-options-editor__help {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--rush-color-muted-foreground);
+}
+
+.survey-options-editor__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.survey-options-editor__option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--rush-color-border);
+  border-radius: var(--rush-radius-md);
+}
+
+.survey-options-editor__field {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.survey-options-editor__option-actions {
+  flex: none;
+}
+
+.survey-options-editor__picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.survey-options-editor__select {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+}
+
+.survey-options-editor__option-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.survey-options-editor__empty {
+  margin: 0;
+  color: var(--rush-color-muted-foreground);
+}

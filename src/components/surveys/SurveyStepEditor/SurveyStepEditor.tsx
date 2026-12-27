@@ -8,6 +8,7 @@ import {
   FormField,
   Input,
 } from '@kz-rush/site-ui'
+import './styles.css'
 import { SurveyQuestionEditor } from '../SurveyQuestionEditor/index.ts'
 import { useSurveyStepEditor } from './SurveyStepEditor.logic.ts'
 import type { SurveyStepEditorProps } from './types.ts'

@@ -8,6 +8,7 @@ import {
   Result,
 } from '@kz-rush/site-ui'
 import type { DataTableColumn } from '@kz-rush/site-ui'
+import './styles.css'
 import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
 import { RouteLink } from '../../components/routing/RouteLink/index.ts'
 import { SURVEYS_SORTING, useSurveysPage } from './SurveysPage.logic.ts'

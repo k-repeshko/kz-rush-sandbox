@@ -1,0 +1,40 @@
+.survey-question-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--rush-color-border);
+  border-radius: var(--rush-radius-lg);
+}
+
+.survey-question-editor__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.survey-question-editor__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.survey-question-editor__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.survey-question-editor__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.survey-question-editor__hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--rush-color-muted-foreground);
+}

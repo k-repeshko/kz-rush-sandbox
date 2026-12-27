@@ -1,0 +1,32 @@
+.survey-step-editor__title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.survey-step-editor__content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.survey-step-editor__questions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.survey-step-editor__questions-title {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.survey-step-editor__question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.survey-step-editor__empty {
+  margin: 0;
+  color: var(--rush-color-muted-foreground);
+}

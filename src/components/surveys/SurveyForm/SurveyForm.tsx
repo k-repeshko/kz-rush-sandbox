@@ -16,6 +16,7 @@ import {
   Switch,
   Textarea,
 } from '@kz-rush/site-ui'
+import './styles.css'
 import { SurveyStepEditor } from '../SurveyStepEditor/index.ts'
 import { useSurveyForm } from './SurveyForm.logic.ts'
 import type { SurveyFormProps } from './types.ts'

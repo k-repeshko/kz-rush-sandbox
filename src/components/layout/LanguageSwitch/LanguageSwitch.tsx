@@ -1,4 +1,5 @@
 import { Select } from '@kz-rush/site-ui'
+import './styles.css'
 import { useLanguageSwitch } from './LanguageSwitch.logic.ts'
 
 export function LanguageSwitch() {
