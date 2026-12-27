@@ -25,7 +25,7 @@ import type {
   SurveyValidationIssue,
 } from '../../../logic/surveys/index.ts'
 import type { WizardStep } from '../../wizard/WizardSteps/index.ts'
-import type { SurveyFormSubmitHandler } from './types.ts'
+import type { SurveyFormLayout, SurveyFormSubmitHandler } from './types.ts'
 
 const SURVEY_TYPE_LABEL_KEYS: Record<SurveyType, MessageKey> = {
   poll: 'surveys.types.poll',
@@ -138,6 +138,7 @@ export function useSurveyForm(
   onSubmit: SurveyFormSubmitHandler,
   onDirtyChange: ((isDirty: boolean) => void) | undefined,
   lockSurveyType = false,
+  layout: SurveyFormLayout = 'stacked',
 ) {
   const { language, t } = useI18n()
   // The lock applies for the lifetime of the mounted form.
@@ -249,11 +250,25 @@ export function useSurveyForm(
 
   function handleAddStep() {
     const newStep = createDefaultStep()
+
+    if (layout === 'wizard') {
+      const nextDraft = {
+        ...draft,
+        steps: [...draft.steps, newStep],
+      }
+      setDraft(nextDraft)
+      onDirtyChange?.(!hasSameContent(nextDraft, baselineDraft))
+      setValidatedStepIds((current) =>
+        current.includes(activeStepId) ? current : [...current, activeStepId],
+      )
+      setActiveStepId(newStep.key)
+      return
+    }
+
     updateDraft((current) => ({
       ...current,
       steps: [...current.steps, newStep],
     }))
-    setActiveStepId(newStep.key)
   }
 
   function handleStepChange(stepIndex: number, step: SurveyDraftStep) {
