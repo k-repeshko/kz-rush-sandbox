@@ -1,0 +1,50 @@
+import type { Map } from './types.ts'
+
+export const MAPS: readonly Map[] = [
+  {
+    id: 1,
+    type: 1,
+    name: 'kz_beginner',
+    route: 'kz_beginner',
+    alternative_route: 'kz_beginner_hard',
+    force_alternative_route: false,
+    full_name: 'KZ Beginner',
+    game_id: 1,
+  },
+  {
+    id: 2,
+    type: 1,
+    name: 'kz_cliff',
+    route: 'kz_cliff',
+    force_alternative_route: false,
+    game_id: 1,
+  },
+  {
+    id: 3,
+    type: 1,
+    name: 'kz_longjumps',
+    route: 'kz_longjumps',
+    alternative_route: 'kz_longjumps_pro',
+    force_alternative_route: true,
+    full_name: 'KZ Longjumps',
+    game_id: 1,
+  },
+  {
+    id: 4,
+    type: 1,
+    name: 'kz_bhop',
+    route: 'kz_bhop',
+    force_alternative_route: false,
+    full_name: 'KZ Bhop',
+    game_id: 1,
+  },
+  {
+    id: 5,
+    type: 1,
+    name: 'kz_strafe',
+    route: 'kz_strafe',
+    alternative_route: 'kz_strafe_alt',
+    force_alternative_route: false,
+    game_id: 1,
+  },
+]

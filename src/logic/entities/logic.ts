@@ -1,16 +1,9 @@
 import type { EntityQuestionType } from '../surveys/index.ts'
-import { MAPS, USERS } from './fixtures.ts'
-import type { Map } from '../map/index.ts'
-import type { User } from '../user/index.ts'
+import { getMapLabel, MAPS } from '../map/index.ts'
+import { getUserLabel, USERS } from '../user/index.ts'
 import type { EntityOption } from './types.ts'
 
-export function getUserLabel(user: User): string {
-  return user.renderable_name ?? user.name
-}
-
-export function getMapLabel(map: Map): string {
-  return map.full_name ?? map.name
-}
+export { getMapLabel, getUserLabel }
 
 /**
  * The single entry point for entity pickers. It will be backed by an API once
