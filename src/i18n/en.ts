@@ -233,6 +233,7 @@ export const en = {
       detailsTitle: 'Survey details',
       fields: {
         type: 'Survey type',
+        typeLocked: 'The survey type cannot be changed after the survey is created.',
         title: 'Title',
         description: 'Description',
         widget: 'Enable widget',

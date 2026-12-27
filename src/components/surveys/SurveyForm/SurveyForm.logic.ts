@@ -137,8 +137,11 @@ export function useSurveyForm(
   initialDraft: SurveyDraft | undefined,
   onSubmit: SurveyFormSubmitHandler,
   onDirtyChange: ((isDirty: boolean) => void) | undefined,
+  lockSurveyType = false,
 ) {
   const { language, t } = useI18n()
+  // The lock applies for the lifetime of the mounted form.
+  const [isSurveyTypeLocked] = useState(lockSurveyType)
   const [baselineDraft] = useState<SurveyDraft>(() =>
     initialDraft === undefined ? createEmptySurveyDraft() : toSurveyFormDraft(initialDraft),
   )
@@ -211,6 +214,7 @@ export function useSurveyForm(
   }
 
   function handleTypeChange(event: ChangeEvent<HTMLSelectElement>) {
+    if (isSurveyTypeLocked) return
     const nextType = event.target.value
     if (!isSurveyType(nextType)) return
     updateDraft((current) => ({ ...current, type: nextType }))
@@ -358,6 +362,10 @@ export function useSurveyForm(
     storageErrorMessage,
     detailsTitle: t('surveys.editor.detailsTitle'),
     typeLabel: t('surveys.editor.fields.type'),
+    surveyTypeDescription: isSurveyTypeLocked
+      ? t('surveys.editor.fields.typeLocked')
+      : undefined,
+    isSurveyTypeLocked,
     titleLabel: t('surveys.editor.fields.title'),
     descriptionLabel: t('surveys.editor.fields.description'),
     widgetLabel: t('surveys.editor.fields.widget'),

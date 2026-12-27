@@ -11,6 +11,11 @@ export type SurveyFormLayout = 'stacked' | 'wizard'
 export type SurveyFormProps = {
   /** Optional prefilled working copy for editing. Defaults to a new survey. */
   initialDraft?: SurveyDraft
+  /**
+   * Keeps the survey type read-only. Applies to an existing survey's edit
+   * form; creation leaves the default so the type remains editable.
+   */
+  lockSurveyType?: boolean
   submitLabel: string
   /**
    * `'wizard'` shows one survey part at a time; `'stacked'` (the default)

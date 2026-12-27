@@ -143,8 +143,8 @@ export function createSurvey(
 }
 
 /**
- * Replaces the survey content, preserving its `id` and `created_at`. The
- * submit time becomes `updated_at`.
+ * Replaces the survey content, preserving its `id`, `created_at` and stored
+ * survey type. The submit time becomes `updated_at`.
  */
 export function updateSurvey(
   surveyId: number,
@@ -168,7 +168,7 @@ export function updateSurvey(
     id: existing.id,
     created_at: existing.created_at,
     updated_at: now.toISOString(),
-    survey: normalizeSurveyDraft(draft),
+    survey: normalizeSurveyDraft({ ...draft, type: existing.survey.type }),
   }
   const surveys = read.surveys.map((survey) =>
     survey.id === existing.id ? record : survey,

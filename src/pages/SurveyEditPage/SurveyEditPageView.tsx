@@ -39,6 +39,7 @@ export function SurveyEditPageView(page: SurveyEditPageViewProps) {
         submitLabel={page.submitLabel}
         onSubmit={page.handleSubmit}
         onDirtyChange={page.handleDirtyChange}
+        lockSurveyType
       />
       <UnsavedChangesDialog
         open={page.guardOpen}

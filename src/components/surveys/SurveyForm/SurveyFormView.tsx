@@ -38,6 +38,7 @@ export function SurveyFormView(props: SurveyFormViewProps) {
           <FormField
             id="survey-type"
             label={form.typeLabel}
+            description={form.surveyTypeDescription}
             error={form.surveyTypeError ?? undefined}
           >
             {(controlProps) => (
@@ -45,7 +46,10 @@ export function SurveyFormView(props: SurveyFormViewProps) {
                 {...controlProps}
                 invalid={form.surveyTypeError !== null}
                 value={form.draft.type}
-                onChange={form.handleTypeChange}
+                disabled={form.isSurveyTypeLocked}
+                onChange={
+                  form.isSurveyTypeLocked ? undefined : form.handleTypeChange
+                }
               >
                 {form.surveyTypeOptions.map((option) => (
                   <option key={option.value} value={option.value}>

@@ -8,8 +8,9 @@ export function SurveyForm({
   onSubmit,
   onDirtyChange,
   layout = 'stacked',
+  lockSurveyType = false,
 }: SurveyFormProps) {
-  const form = useSurveyForm(initialDraft, onSubmit, onDirtyChange)
+  const form = useSurveyForm(initialDraft, onSubmit, onDirtyChange, lockSurveyType)
 
   return (
     <SurveyFormView

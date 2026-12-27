@@ -237,6 +237,8 @@ export const ru = {
       detailsTitle: 'Данные опроса',
       fields: {
         type: 'Тип опроса',
+        typeLocked:
+          'Тип опроса нельзя изменить после создания опроса.',
         title: 'Название',
         description: 'Описание',
         widget: 'Включить виджет',
