@@ -27,7 +27,7 @@ export const ru = {
     save: 'Сохранить',
     status: {
       inProgress: 'В процессе',
-      success: 'Успешно',
+      success: 'Завершено',
       error: 'Ошибка',
     },
   },

@@ -204,6 +204,7 @@ export function SurveyFormView(props: SurveyFormViewProps) {
           steps={wizardSteps}
           activeStepId={form.activeStepId}
           onStepChange={form.handleWizardStepChange}
+          onBeforeNext={form.handleWizardNext}
           onSave={form.handleWizardSave}
           leadingActions={
             <Button

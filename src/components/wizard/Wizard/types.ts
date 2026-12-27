@@ -10,6 +10,8 @@ export type WizardProps = {
   steps: readonly WizardStepContent[]
   activeStepId: string
   onStepChange: (stepId: string) => void
+  /** Optional guard run before Next opens the following step. */
+  onBeforeNext?: () => boolean
   onSave: () => void
   /** Optional actions rendered at the leading side of the wizard action row. */
   leadingActions?: ReactNode

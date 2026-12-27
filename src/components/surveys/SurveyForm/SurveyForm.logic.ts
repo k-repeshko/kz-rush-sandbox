@@ -94,11 +94,21 @@ function issueBelongsToDetails(path: string, stepCount: number): boolean {
   return true
 }
 
+function getIssueOwnerId(
+  issue: SurveyValidationIssue,
+  steps: readonly Pick<SurveyDraftStep, 'key'>[],
+): string {
+  const stepIndex = steps.findIndex((_, index) =>
+    issueBelongsToSurveyStep(issue.path, index),
+  )
+  return stepIndex === -1 ? SURVEY_DETAILS_STEP_ID : steps[stepIndex].key
+}
+
 function wizardStepStatus(
-  showValidation: boolean,
+  isValidated: boolean,
   hasIssues: boolean,
 ): WizardStep['status'] {
-  if (!showValidation) return 'in-progress'
+  if (!isValidated) return 'in-progress'
   return hasIssues ? 'error' : 'success'
 }
 
@@ -133,23 +143,28 @@ export function useSurveyForm(
     initialDraft === undefined ? createEmptySurveyDraft() : toSurveyFormDraft(initialDraft),
   )
   const [draft, setDraft] = useState<SurveyDraft>(baselineDraft)
-  const [showValidation, setShowValidation] = useState(false)
+  const [validatedStepIds, setValidatedStepIds] = useState<string[]>([])
   const [submitError, setSubmitError] = useState<SurveyStorageError | null>(null)
   const [submitIssues, setSubmitIssues] = useState<SurveyValidationIssue[]>([])
   const [activeStepId, setActiveStepId] = useState<string>(SURVEY_DETAILS_STEP_ID)
 
-  const draftIssues = showValidation ? validateSurveyDraft(draft) : []
-  const issues = mergeValidationIssues(draftIssues, showValidation ? submitIssues : [])
+  const draftIssues = validateSurveyDraft(draft)
+  const issues = mergeValidationIssues(draftIssues, submitIssues)
+  const shownIssues = issues.filter((issue) =>
+    validatedStepIds.includes(getIssueOwnerId(issue, draft.steps)),
+  )
 
   const fieldErrors: Record<string, string> = {}
-  for (const issue of issues) {
+  for (const issue of shownIssues) {
     const message = t(VALIDATION_MESSAGE_KEYS[issue.code])
     const existing = fieldErrors[issue.path]
     fieldErrors[issue.path] = existing === undefined ? message : `${existing} ${message}`
   }
 
   const validationMessages = [
-    ...new Set(issues.map((issue) => t(VALIDATION_MESSAGE_KEYS[issue.code]))),
+    ...new Set(
+      shownIssues.map((issue) => t(VALIDATION_MESSAGE_KEYS[issue.code])),
+    ),
   ]
 
   const storageErrorMessage =
@@ -159,8 +174,11 @@ export function useSurveyForm(
     id: SURVEY_DETAILS_STEP_ID,
     label: t('surveys.editor.detailsTitle'),
     status: wizardStepStatus(
-      showValidation,
-      issues.some((issue) => issueBelongsToDetails(issue.path, draft.steps.length)),
+      validatedStepIds.includes(SURVEY_DETAILS_STEP_ID),
+      issues.some(
+        (issue) =>
+          getIssueOwnerId(issue, draft.steps) === SURVEY_DETAILS_STEP_ID,
+      ),
     ),
   }
 
@@ -173,8 +191,8 @@ export function useSurveyForm(
           ? t('surveys.editor.steps.title', { index: index + 1 })
           : title,
       status: wizardStepStatus(
-        showValidation,
-        issues.some((issue) => issueBelongsToSurveyStep(issue.path, index)),
+        validatedStepIds.includes(step.key),
+        issues.some((issue) => getIssueOwnerId(issue, draft.steps) === step.key),
       ),
     }
   })
@@ -246,6 +264,9 @@ export function useSurveyForm(
       ...current,
       steps: current.steps.filter((_, index) => index !== stepIndex),
     }))
+    setValidatedStepIds((current) =>
+      current.filter((id) => id !== removedStep.key),
+    )
 
     if (activeStepId === removedStep.key) {
       setActiveStepId(
@@ -262,9 +283,13 @@ export function useSurveyForm(
   }
 
   function submitDraft() {
+    setValidatedStepIds([
+      SURVEY_DETAILS_STEP_ID,
+      ...draft.steps.map((step) => step.key),
+    ])
+
     const validationIssues = validateSurveyDraft(draft)
     if (validationIssues.length > 0) {
-      setShowValidation(true)
       setSubmitError(null)
       setSubmitIssues([])
       const firstInvalidStepId = findFirstInvalidWizardStepId(
@@ -279,13 +304,12 @@ export function useSurveyForm(
 
     const result = onSubmit(draft)
     if (result.ok) {
-      setShowValidation(false)
+      setValidatedStepIds([])
       setSubmitError(null)
       setSubmitIssues([])
       return
     }
 
-    setShowValidation(true)
     setSubmitError(result.error)
     const resultIssues = result.error.issues ?? []
     setSubmitIssues(resultIssues)
@@ -305,6 +329,16 @@ export function useSurveyForm(
 
   function handleWizardStepChange(stepId: string) {
     setActiveStepId(stepId)
+  }
+
+  function handleWizardNext(): boolean {
+    const hasCurrentStepIssues = issues.some(
+      (issue) => getIssueOwnerId(issue, draft.steps) === activeStepId,
+    )
+    setValidatedStepIds((current) =>
+      current.includes(activeStepId) ? current : [...current, activeStepId],
+    )
+    return !hasCurrentStepIssues
   }
 
   function handleWizardSave() {
@@ -354,6 +388,7 @@ export function useSurveyForm(
     handleMoveStep,
     handleSubmit,
     handleWizardStepChange,
+    handleWizardNext,
     handleWizardSave,
   }
 }

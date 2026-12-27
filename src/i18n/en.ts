@@ -25,7 +25,7 @@ export const en = {
     save: 'Save',
     status: {
       inProgress: 'In progress',
-      success: 'Success',
+      success: 'Completed',
       error: 'Error',
     },
   },

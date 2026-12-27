@@ -6,6 +6,7 @@ export function useWizard({
   steps,
   activeStepId,
   onStepChange,
+  onBeforeNext,
   onSave,
 }: WizardProps) {
   const { t } = useI18n()
@@ -32,6 +33,7 @@ export function useWizard({
 
   function handleNext() {
     if (nextStep !== null) {
+      if (onBeforeNext !== undefined && !onBeforeNext()) return
       onStepChange(nextStep.id)
     }
   }
