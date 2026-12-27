@@ -16,7 +16,7 @@ import {
   Switch,
   Textarea,
 } from '@kz-rush/site-ui'
-import './styles.css'
+import './SurveyForm.scss'
 import { Wizard } from '../../wizard/Wizard/index.ts'
 import type { WizardStepContent } from '../../wizard/Wizard/index.ts'
 import { SurveyStepEditor } from '../SurveyStepEditor/index.ts'

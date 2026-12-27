@@ -1,4 +1,4 @@
-import './styles.css'
+import './WizardSteps.scss'
 import type { WizardStepsViewProps } from './types.ts'
 
 export function WizardStepsView({

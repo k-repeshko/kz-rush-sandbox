@@ -1,5 +1,5 @@
 import { ActionGroup, Button } from '@kz-rush/site-ui'
-import './styles.css'
+import './Wizard.scss'
 import { WizardSteps } from '../WizardSteps/index.ts'
 import type { WizardViewProps } from './types.ts'
 

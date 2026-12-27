@@ -1,5 +1,5 @@
 import { Button, Result } from '@kz-rush/site-ui'
-import './styles.css'
+import './NotFoundPage.scss'
 import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
 import type { NotFoundPageViewProps } from './types.ts'
 

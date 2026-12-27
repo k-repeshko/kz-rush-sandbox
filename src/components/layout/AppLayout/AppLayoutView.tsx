@@ -8,7 +8,7 @@ import {
 import { LanguageSwitch } from '../LanguageSwitch/index.ts'
 import { ThemeSwitch } from '../ThemeSwitch/index.ts'
 import { RouteLink } from '../../routing/RouteLink/index.ts'
-import './styles.css'
+import './AppLayout.scss'
 import type { AppLayoutViewProps } from './types.ts'
 
 export function AppLayoutView({

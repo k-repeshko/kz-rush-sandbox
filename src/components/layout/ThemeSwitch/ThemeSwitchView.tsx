@@ -1,5 +1,5 @@
 import { Select } from '@kz-rush/site-ui'
-import './styles.css'
+import './ThemeSwitch.scss'
 import type { ThemeSwitchViewProps } from './types.ts'
 
 export function ThemeSwitchView({

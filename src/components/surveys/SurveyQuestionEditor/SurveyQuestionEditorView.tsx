@@ -7,7 +7,7 @@ import {
   Select,
   Textarea,
 } from '@kz-rush/site-ui'
-import './styles.css'
+import './SurveyQuestionEditor.scss'
 import { SurveyOptionsEditor } from '../SurveyOptionsEditor/index.ts'
 import type { SurveyQuestionEditorViewProps } from './types.ts'
 

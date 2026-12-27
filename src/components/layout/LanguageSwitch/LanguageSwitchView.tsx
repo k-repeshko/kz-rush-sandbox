@@ -1,5 +1,5 @@
 import { Select } from '@kz-rush/site-ui'
-import './styles.css'
+import './LanguageSwitch.scss'
 import type { LanguageSwitchViewProps } from './types.ts'
 
 export function LanguageSwitchView({
