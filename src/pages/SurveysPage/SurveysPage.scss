@@ -17,3 +17,11 @@
 .surveys-page__type-filter {
   width: min(100%, 10rem);
 }
+
+.surveys-page__create-action {
+  display: flex;
+
+  > * {
+    box-sizing: border-box;
+  }
+}

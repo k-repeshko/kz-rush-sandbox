@@ -158,7 +158,9 @@ export function SurveysPageView(page: SurveysPageViewProps) {
                   onVisibilityChange={page.handleColumnVisibilityChange}
                   label={page.columnVisibilityLabel}
                 />
-                <RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>
+                <div className="surveys-page__create-action">
+                  <RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>
+                </div>
               </>
             }
           />
