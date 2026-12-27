@@ -3,7 +3,7 @@ import { useMatches } from 'react-router-dom'
 import { useI18n } from '../../../i18n/index.ts'
 import type { MessageKey } from '../../../i18n/index.ts'
 
-interface AppRouteHandle {
+type AppRouteHandle = {
   titleKey?: MessageKey
 }
 

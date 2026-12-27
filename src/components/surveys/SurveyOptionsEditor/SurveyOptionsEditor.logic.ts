@@ -15,7 +15,7 @@ import type {
 
 export type SelectableQuestionType = ChoiceQuestionType | EntityQuestionType
 
-export interface SurveyOptionsEditorProps {
+export type SurveyOptionsEditorProps = {
   questionType: SelectableQuestionType
   options: SurveyDraftOption[]
   /** Root-relative path of the owning question, for example `steps[0].questions[1]`. */
@@ -24,7 +24,7 @@ export interface SurveyOptionsEditorProps {
   onChange: (options: SurveyDraftOption[]) => void
 }
 
-export interface SurveyOptionRow {
+export type SurveyOptionRow = {
   option: SurveyDraftOption
   index: number
   title: string

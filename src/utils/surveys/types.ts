@@ -17,17 +17,17 @@ export type ChoiceQuestionType = 'single_choice' | 'multiple_choice'
 export type EntityQuestionType = 'entity_player' | 'entity_map'
 export type TextQuestionType = 'text_short' | 'text_long'
 
-export interface SurveyQuestionSettings {
+export type SurveyQuestionSettings = {
   placeholder?: string
 }
 
-export interface SurveyOption {
+export type SurveyOption = {
   label: string | null
   entity_id: number | null
   option_order: number
 }
 
-export interface SurveyQuestion {
+export type SurveyQuestion = {
   question_text: string
   question_type: QuestionType
   is_required: boolean
@@ -38,14 +38,14 @@ export interface SurveyQuestion {
   options: SurveyOption[]
 }
 
-export interface SurveyStep {
+export type SurveyStep = {
   title: string
   step_order: number
   questions: SurveyQuestion[]
 }
 
 /** The survey content saved inside `Survey.survey`. */
-export interface SurveyContent {
+export type SurveyContent = {
   type: SurveyType
   title: string
   description: string
@@ -56,7 +56,7 @@ export interface SurveyContent {
 }
 
 /** The single persisted survey record. */
-export interface Survey {
+export type Survey = {
   id: number
   created_at: string
   updated_at: string
@@ -68,13 +68,13 @@ export interface Survey {
  * and the temporary `key` fields only exist to keep React inputs attached to
  * their row while it moves.
  */
-export interface SurveyDraftOption {
+export type SurveyDraftOption = {
   key: string
   label: string | null
   entity_id: number | null
 }
 
-export interface SurveyDraftQuestion {
+export type SurveyDraftQuestion = {
   key: string
   question_text: string
   question_type: QuestionType
@@ -85,13 +85,13 @@ export interface SurveyDraftQuestion {
   options: SurveyDraftOption[]
 }
 
-export interface SurveyDraftStep {
+export type SurveyDraftStep = {
   key: string
   title: string
   questions: SurveyDraftQuestion[]
 }
 
-export interface SurveyDraft {
+export type SurveyDraft = {
   type: SurveyType
   title: string
   description: string

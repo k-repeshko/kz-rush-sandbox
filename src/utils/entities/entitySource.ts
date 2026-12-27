@@ -2,7 +2,7 @@ import type { EntityQuestionType } from '../surveys/index.ts'
 import { MAPS, USERS } from './fixtures.ts'
 import type { Map, User } from './types.ts'
 
-export interface EntityOption {
+export type EntityOption = {
   id: number
   label: string
   avatar: string | null

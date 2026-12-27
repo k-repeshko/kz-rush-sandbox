@@ -6,7 +6,7 @@ import { SurveyCreatePage } from './pages/SurveyCreatePage/index.ts'
 import { SurveyEditPage } from './pages/SurveyEditPage/index.ts'
 import { SurveysPage } from './pages/SurveysPage/index.ts'
 
-interface AppRouteHandle {
+type AppRouteHandle = {
   titleKey: MessageKey
 }
 

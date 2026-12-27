@@ -22,7 +22,7 @@ type MessageKeyOf<Value> = {
 
 export type MessageKey = MessageKeyOf<Messages>
 
-export interface I18nContextValue {
+export type I18nContextValue = {
   language: Language
   messages: Messages
   setLanguage: (language: Language) => void

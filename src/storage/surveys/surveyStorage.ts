@@ -22,7 +22,7 @@ export const SURVEY_STORAGE_ERROR_CODES = [
 
 export type SurveyStorageErrorCode = (typeof SURVEY_STORAGE_ERROR_CODES)[number]
 
-export interface SurveyStorageError {
+export type SurveyStorageError = {
   code: SurveyStorageErrorCode
   /** Present for `validation_failed`; all are relative to the draft root. */
   issues?: SurveyValidationIssue[]

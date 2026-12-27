@@ -18,7 +18,7 @@ type SurveyEditLoadState =
   | { status: 'error'; error: SurveyStorageError }
   | { status: 'ready'; draft: SurveyDraft }
 
-export interface SurveyEditProblem {
+export type SurveyEditProblem = {
   title: string
   description: string
 }

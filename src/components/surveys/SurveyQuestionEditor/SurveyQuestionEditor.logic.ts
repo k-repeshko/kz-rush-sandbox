@@ -15,7 +15,7 @@ import type {
 } from '../../../utils/surveys/index.ts'
 import type { SelectableQuestionType } from '../SurveyOptionsEditor/index.ts'
 
-export interface SurveyQuestionEditorProps {
+export type SurveyQuestionEditorProps = {
   question: SurveyDraftQuestion
   questionIndex: number
   questionCount: number

@@ -4,7 +4,7 @@ import { useRouteLink } from './RouteLink.logic.ts'
 
 type SiteUiLinkProps = ComponentPropsWithoutRef<typeof Link>
 
-export interface RouteLinkProps extends Omit<SiteUiLinkProps, 'href' | 'onClick'> {
+export type RouteLinkProps = Omit<SiteUiLinkProps, 'href' | 'onClick'> & {
   to: string
 }
 

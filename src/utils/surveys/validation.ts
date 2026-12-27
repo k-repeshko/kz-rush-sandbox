@@ -31,7 +31,7 @@ export const SURVEY_VALIDATION_CODES = [
 
 export type SurveyValidationCode = (typeof SURVEY_VALIDATION_CODES)[number]
 
-export interface SurveyValidationIssue {
+export type SurveyValidationIssue = {
   code: SurveyValidationCode
   /** Root-relative field path, for example `steps[0].questions[1].question_text`. */
   path: string

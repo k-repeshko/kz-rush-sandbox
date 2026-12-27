@@ -33,7 +33,7 @@ export const SURVEYS_SORTING: DataTableSorting = {
   direction: 'desc',
 }
 
-export interface SurveyRow {
+export type SurveyRow = {
   id: number
   title: string
   typeLabel: string

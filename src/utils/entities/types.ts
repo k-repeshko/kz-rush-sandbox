@@ -1,4 +1,4 @@
-export interface Country {
+export type Country = {
   id: number
   code: string
   renderable_name?: string
@@ -6,7 +6,7 @@ export interface Country {
   name_en: string
 }
 
-export interface User {
+export type User = {
   id: number
   name: string
   renderable_name?: string
@@ -17,7 +17,7 @@ export interface User {
   country?: Country
 }
 
-export interface Map {
+export type Map = {
   id: number
   type: number
   name: string
@@ -28,7 +28,7 @@ export interface Map {
   game_id: number
 }
 
-export interface Game {
+export type Game = {
   id: number
   sid: string
   name: string

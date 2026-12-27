@@ -10,7 +10,7 @@ import type {
   SurveyDraftStep,
 } from '../../../utils/surveys/index.ts'
 
-export interface SurveyStepEditorProps {
+export type SurveyStepEditorProps = {
   step: SurveyDraftStep
   stepIndex: number
   stepCount: number
@@ -21,7 +21,7 @@ export interface SurveyStepEditorProps {
   onRemove: () => void
 }
 
-export interface SurveyQuestionEntry {
+export type SurveyQuestionEntry = {
   question: SurveyDraftQuestion
   index: number
   path: string

@@ -13,12 +13,12 @@ import type {
   SurveyStep,
 } from './types.ts'
 
-interface NormalizableOption {
+type NormalizableOption = {
   label: string | null
   entity_id: number | null
 }
 
-interface NormalizableQuestion {
+type NormalizableQuestion = {
   question_text: string
   question_type: QuestionType
   is_required: boolean

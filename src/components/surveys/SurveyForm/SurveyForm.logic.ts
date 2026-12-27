@@ -30,7 +30,7 @@ export type SurveyFormSubmitHandler = (
   draft: SurveyDraft,
 ) => SurveyStorageResult<unknown>
 
-export interface SurveyFormProps {
+export type SurveyFormProps = {
   /** Optional prefilled working copy for editing. Defaults to a new survey. */
   initialDraft?: SurveyDraft
   submitLabel: string

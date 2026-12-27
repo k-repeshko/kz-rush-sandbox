@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { I18nContext } from './context.ts'
 import { useI18nProviderValue } from './I18nProvider.logic.ts'
 
-interface I18nProviderProps {
+type I18nProviderProps = {
   children: ReactNode
 }
 

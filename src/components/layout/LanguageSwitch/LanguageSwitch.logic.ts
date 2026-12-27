@@ -2,7 +2,7 @@ import type { ChangeEvent } from 'react'
 import { isLanguage, useI18n } from '../../../i18n/index.ts'
 import type { Language } from '../../../i18n/index.ts'
 
-export interface LanguageOption {
+export type LanguageOption = {
   value: Language
   label: string
 }
