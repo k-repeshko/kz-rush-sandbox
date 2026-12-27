@@ -2,6 +2,7 @@ import type {
   MoveDirection,
   SurveyDraftQuestion,
 } from '../../../logic/surveys/index.ts'
+import type { useSurveyQuestionEditor } from './SurveyQuestionEditor.logic.ts'
 
 export type SurveyQuestionEditorProps = {
   question: SurveyDraftQuestion
@@ -14,3 +15,8 @@ export type SurveyQuestionEditorProps = {
   onMove: (direction: MoveDirection) => void
   onRemove: () => void
 }
+
+export type SurveyQuestionEditorViewProps = ReturnType<
+  typeof useSurveyQuestionEditor
+> &
+  Pick<SurveyQuestionEditorProps, 'path' | 'errors'>

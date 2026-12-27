@@ -3,6 +3,7 @@ import type {
   SurveyDraftQuestion,
   SurveyDraftStep,
 } from '../../../logic/surveys/index.ts'
+import type { useSurveyStepEditor } from './SurveyStepEditor.logic.ts'
 
 export type SurveyStepEditorProps = {
   step: SurveyDraftStep
@@ -20,3 +21,8 @@ export type SurveyQuestionEntry = {
   index: number
   path: string
 }
+
+export type SurveyStepEditorViewProps = ReturnType<
+  typeof useSurveyStepEditor
+> &
+  Pick<SurveyStepEditorProps, 'step' | 'errors'>

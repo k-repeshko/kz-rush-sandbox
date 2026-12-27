@@ -1,0 +1,56 @@
+import { ActionGroup, Button } from '@kz-rush/site-ui'
+import './styles.css'
+import { WizardSteps } from '../WizardSteps/index.ts'
+import type { WizardViewProps } from './types.ts'
+
+export function WizardView({
+  activeStep,
+  previousStep,
+  nextStep,
+  stepMetadata,
+  backLabel,
+  nextLabel,
+  saveLabel,
+  handleBack,
+  handleNext,
+  handleSave,
+  activeStepId,
+  onStepChange,
+}: WizardViewProps) {
+  if (activeStep === null) {
+    return null
+  }
+
+  return (
+    <div className="wizard">
+      <div className="wizard__steps">
+        <WizardSteps
+          steps={stepMetadata}
+          activeStepId={activeStepId}
+          onStepSelect={onStepChange}
+        />
+      </div>
+      <div className="wizard__main">
+        <section className="wizard__body" aria-label={activeStep.label}>
+          {activeStep.content}
+        </section>
+        <ActionGroup justify="end" wrap className="wizard__actions">
+          {previousStep !== null ? (
+            <Button type="button" variant="outline" onClick={handleBack}>
+              {backLabel}
+            </Button>
+          ) : null}
+          {nextStep !== null ? (
+            <Button type="button" onClick={handleNext}>
+              {nextLabel}
+            </Button>
+          ) : (
+            <Button type="button" onClick={handleSave}>
+              {saveLabel}
+            </Button>
+          )}
+        </ActionGroup>
+      </div>
+    </div>
+  )
+}

@@ -1,5 +1,6 @@
 import type { SurveyStorageResult } from '../../../storage/surveys/index.ts'
 import type { SurveyDraft } from '../../../logic/surveys/index.ts'
+import type { useSurveyForm } from './SurveyForm.logic.ts'
 
 export type SurveyFormSubmitHandler = (
   draft: SurveyDraft,
@@ -26,4 +27,9 @@ export type SurveyFormProps = {
    * with. Pages can use it to guard navigation away from unsaved changes.
    */
   onDirtyChange?: (isDirty: boolean) => void
+}
+
+export type SurveyFormViewProps = ReturnType<typeof useSurveyForm> & {
+  submitLabel: string
+  layout: SurveyFormLayout
 }

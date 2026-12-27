@@ -1,3 +1,5 @@
+import type { useWizardSteps } from './WizardSteps.logic.ts'
+
 export type WizardStepStatus = 'in-progress' | 'success' | 'error'
 
 export type WizardStep = {
@@ -16,3 +18,5 @@ export type WizardStepView = WizardStep & {
   isActive: boolean
   statusLabel: string
 }
+
+export type WizardStepsViewProps = ReturnType<typeof useWizardSteps>

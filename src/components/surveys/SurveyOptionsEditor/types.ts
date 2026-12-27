@@ -4,6 +4,7 @@ import type {
   EntityQuestionType,
   SurveyDraftOption,
 } from '../../../logic/surveys/index.ts'
+import type { useSurveyOptionsEditor } from './SurveyOptionsEditor.logic.ts'
 
 export type SelectableQuestionType = ChoiceQuestionType | EntityQuestionType
 
@@ -29,3 +30,7 @@ export type SurveyOptionRow = {
   canMoveUp: boolean
   canMoveDown: boolean
 }
+
+export type SurveyOptionsEditorViewProps = ReturnType<
+  typeof useSurveyOptionsEditor
+>
