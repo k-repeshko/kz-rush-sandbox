@@ -146,7 +146,14 @@ export function useSurveyForm(
     initialDraft === undefined ? createEmptySurveyDraft() : toSurveyFormDraft(initialDraft),
   )
   const [draft, setDraft] = useState<SurveyDraft>(baselineDraft)
-  const [validatedStepIds, setValidatedStepIds] = useState<string[]>([])
+  const [validatedStepIds, setValidatedStepIds] = useState<string[]>(() =>
+    initialDraft === undefined
+      ? []
+      : [
+          SURVEY_DETAILS_STEP_ID,
+          ...baselineDraft.steps.map((step) => step.key),
+        ],
+  )
   const [submitError, setSubmitError] = useState<SurveyStorageError | null>(null)
   const [submitIssues, setSubmitIssues] = useState<SurveyValidationIssue[]>([])
   const [activeStepId, setActiveStepId] = useState<string>(SURVEY_DETAILS_STEP_ID)
