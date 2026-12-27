@@ -16,7 +16,7 @@ import './styles.css'
 import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
 import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
 import { RouteLink } from '../../components/routing/RouteLink/index.ts'
-import { SURVEYS_SORTING, useSurveysPage } from './SurveysPage.logic.ts'
+import { useSurveysPage } from './SurveysPage.logic.ts'
 import type { SurveyColumnId, SurveyRow } from './SurveysPage.logic.ts'
 
 export function SurveysPage() {
@@ -26,16 +26,19 @@ export function SurveysPage() {
     {
       id: 'title',
       header: page.columns.title,
+      sortable: true,
       cell: (row) => row.title,
     },
     {
       id: 'type',
       header: page.columns.type,
+      sortable: true,
       cell: (row) => <Badge variant={row.typeBadgeVariant}>{row.typeLabel}</Badge>,
     },
     {
       id: 'startsAt',
       header: page.columns.startsAt,
+      sortable: true,
       cell: (row) => (
         <FormattedDateTime value={row.startsAt} format="LLL" lang={page.language} />
       ),
@@ -43,6 +46,7 @@ export function SurveysPage() {
     {
       id: 'endsAt',
       header: page.columns.endsAt,
+      sortable: true,
       cell: (row) => (
         <FormattedDateTime value={row.endsAt} format="LLL" lang={page.language} />
       ),
@@ -50,6 +54,7 @@ export function SurveysPage() {
     {
       id: 'updatedAt',
       header: page.columns.updatedAt,
+      sortable: true,
       cell: (row) => (
         <FormattedDateTime value={row.updatedAt} format="LLL" lang={page.language} />
       ),
@@ -57,6 +62,7 @@ export function SurveysPage() {
     {
       id: 'actions',
       header: page.columns.actions,
+      sortable: true,
       cell: (row) => (
         <ActionGroup wrap>
           <RouteLink to={row.editTo} aria-label={row.editLabel}>
@@ -136,7 +142,8 @@ export function SurveysPage() {
             columns={columns}
             data={page.rows}
             getRowKey={(row) => row.id}
-            sorting={SURVEYS_SORTING}
+            sorting={page.sorting}
+            onSortChange={page.handleSortChange}
             columnVisibility={{ visibleColumns: page.visibleColumns }}
           />
         </>

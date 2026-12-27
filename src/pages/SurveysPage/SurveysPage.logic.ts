@@ -3,7 +3,7 @@ import { showToast } from '@kz-rush/site-ui'
 import type { BadgeVariant, DataTableSorting } from '@kz-rush/site-ui'
 import type { PageBreadcrumb } from '../../components/routing/PageBreadcrumbs/index.ts'
 import { useI18n } from '../../i18n/index.ts'
-import type { MessageKey } from '../../i18n/index.ts'
+import type { Language, MessageKey } from '../../i18n/index.ts'
 import { createSurvey, deleteSurvey, listSurveys } from '../../storage/surveys/index.ts'
 import type {
   SurveyStorageError,
@@ -81,30 +81,61 @@ export type SurveyRow = {
   deleteDescription: string
 }
 
-function sortSurveysByUpdatedAt(surveys: Survey[]): Survey[] {
-  return [...surveys].sort(
-    (left, right) => Date.parse(right.updated_at) - Date.parse(left.updated_at),
-  )
+export function sortSurveyRows(
+  rows: readonly SurveyRow[],
+  sorting: DataTableSorting,
+  language: Language,
+): SurveyRow[] {
+  const collator = new Intl.Collator(language, {
+    sensitivity: 'base',
+    numeric: true,
+  })
+  const column = sorting.column
+
+  function comparePrimary(left: SurveyRow, right: SurveyRow): number {
+    switch (column) {
+      case 'title':
+        return collator.compare(left.title, right.title)
+      case 'type':
+        return collator.compare(left.typeLabel, right.typeLabel)
+      case 'startsAt':
+      case 'endsAt':
+      case 'updatedAt': {
+        const leftInstant = Date.parse(left[column])
+        const rightInstant = Date.parse(right[column])
+        if (Number.isNaN(leftInstant) || Number.isNaN(rightInstant)) return 0
+        if (leftInstant === rightInstant) return 0
+        return leftInstant < rightInstant ? -1 : 1
+      }
+      case 'actions':
+      default:
+        return 0
+    }
+  }
+
+  return [...rows].sort((left, right) => {
+    const primary = comparePrimary(left, right)
+    const comparison = primary === 0 ? left.id - right.id : primary
+    return sorting.direction === 'asc' ? comparison : -comparison
+  })
 }
 
 function loadSurveys(): SurveysLoadState {
   const result = listSurveys()
   if (!result.ok) return { status: 'error', error: result.error }
 
-  return {
-    status: 'ready',
-    surveys: sortSurveysByUpdatedAt(result.data),
-  }
+  return { status: 'ready', surveys: result.data }
 }
 
 export function useSurveysPage() {
   const { language, messages, t } = useI18n()
   const [state, setState] = useState<SurveysLoadState>(loadSurveys)
+  const [sorting, setSorting] = useState<DataTableSorting>(SURVEYS_SORTING)
   const [visibleColumns, setVisibleColumns] = useState<Set<string>>(
     () => new Set<string>(SURVEYS_COLUMN_IDS),
   )
 
-  const rows: SurveyRow[] =
+  const unorderedRows: SurveyRow[] =
     state.status === 'ready'
       ? state.surveys.map((survey) => ({
           id: survey.id,
@@ -122,6 +153,7 @@ export function useSurveysPage() {
           }),
         }))
       : []
+  const rows = sortSurveyRows(unorderedRows, sorting, language)
 
   const errorDescription =
     state.status === 'error'
@@ -136,6 +168,10 @@ export function useSurveysPage() {
 
   function handleColumnVisibilityChange(next: Set<string>) {
     setVisibleColumns(next)
+  }
+
+  function handleSortChange(next: DataTableSorting) {
+    setSorting(next)
   }
 
   function handleGenerate() {
@@ -161,7 +197,7 @@ export function useSurveysPage() {
       } else {
         setState({
           status: 'ready',
-          surveys: sortSurveysByUpdatedAt([...state.surveys, result.data]),
+          surveys: [...state.surveys, result.data],
         })
       }
       showToast(t('surveys.generator.success'), { type: 'success' })
@@ -213,6 +249,7 @@ export function useSurveysPage() {
     },
     columnVisibilityLabel: t('surveys.table.columnsLabel'),
     visibleColumns,
+    sorting,
     editLabel: t('surveys.edit'),
     deleteLabel: t('surveys.delete'),
     deleteDialogTitle: t('surveys.deleteDialog.title'),
@@ -228,5 +265,6 @@ export function useSurveysPage() {
     handleGenerate,
     handleDelete,
     handleColumnVisibilityChange,
+    handleSortChange,
   }
 }
