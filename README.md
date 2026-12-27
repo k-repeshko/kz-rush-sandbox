@@ -76,3 +76,9 @@ export default defineConfig([
 ])
 
 ```
+
+## GitHub Pages deploy note
+
+This repository is published as a project page under `/kz-rush-sandbox/`.
+The Vite build base and router basename are configured from `import.meta.env.BASE_URL`
+so generated assets and client-side routes resolve correctly on GitHub Pages.
