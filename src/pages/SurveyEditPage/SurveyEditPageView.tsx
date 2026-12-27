@@ -34,6 +34,7 @@ export function SurveyEditPageView(page: SurveyEditPageViewProps) {
         }
       />
       <SurveyForm
+        layout="wizard"
         initialDraft={page.initialDraft}
         submitLabel={page.submitLabel}
         onSubmit={page.handleSubmit}
