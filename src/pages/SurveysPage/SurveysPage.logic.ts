@@ -56,6 +56,8 @@ export const SURVEYS_SORTING: DataTableSorting = {
   direction: 'desc',
 }
 
+export const SURVEYS_PAGE_SIZE = 10
+
 export const SURVEYS_COLUMN_IDS = [
   'title',
   'type',
@@ -120,6 +122,29 @@ export function sortSurveyRows(
   })
 }
 
+export function getSurveyPageCount(rowCount: number): number {
+  if (!Number.isFinite(rowCount) || rowCount <= 0) return 0
+  return Math.ceil(rowCount / SURVEYS_PAGE_SIZE)
+}
+
+export function clampSurveyPage(page: number, pageCount: number): number {
+  const totalPages = Number.isFinite(pageCount) ? Math.max(0, Math.floor(pageCount)) : 0
+  if (totalPages === 0) return 1
+  if (Number.isNaN(page)) return 1
+  if (page === Number.POSITIVE_INFINITY) return totalPages
+  return Math.min(Math.max(Math.floor(page), 1), totalPages)
+}
+
+export function sliceSurveyPage(
+  rows: readonly SurveyRow[],
+  page: number,
+): SurveyRow[] {
+  const pageCount = getSurveyPageCount(rows.length)
+  const currentPage = clampSurveyPage(page, pageCount)
+  const start = (currentPage - 1) * SURVEYS_PAGE_SIZE
+  return rows.slice(start, start + SURVEYS_PAGE_SIZE)
+}
+
 function loadSurveys(): SurveysLoadState {
   const result = listSurveys()
   if (!result.ok) return { status: 'error', error: result.error }
@@ -131,6 +156,7 @@ export function useSurveysPage() {
   const { language, messages, t } = useI18n()
   const [state, setState] = useState<SurveysLoadState>(loadSurveys)
   const [sorting, setSorting] = useState<DataTableSorting>(SURVEYS_SORTING)
+  const [page, setPage] = useState(1)
   const [visibleColumns, setVisibleColumns] = useState<Set<string>>(
     () => new Set<string>(SURVEYS_COLUMN_IDS),
   )
@@ -153,7 +179,10 @@ export function useSurveysPage() {
           }),
         }))
       : []
-  const rows = sortSurveyRows(unorderedRows, sorting, language)
+  const sortedRows = sortSurveyRows(unorderedRows, sorting, language)
+  const pageCount = getSurveyPageCount(sortedRows.length)
+  const currentPage = clampSurveyPage(page, pageCount)
+  const rows = sliceSurveyPage(sortedRows, currentPage)
 
   const errorDescription =
     state.status === 'error'
@@ -162,8 +191,21 @@ export function useSurveysPage() {
 
   const breadcrumbs: PageBreadcrumb[] = [{ label: t('surveys.title') }]
 
+  function applyLoadState(nextState: SurveysLoadState) {
+    setState(nextState)
+    const nextPageCount =
+      nextState.status === 'ready' ? getSurveyPageCount(nextState.surveys.length) : 0
+    setPage((current) => clampSurveyPage(current, nextPageCount))
+  }
+
+  function applyReadySurveys(surveys: Survey[]) {
+    setState({ status: 'ready', surveys })
+    const nextPageCount = getSurveyPageCount(surveys.length)
+    setPage((current) => clampSurveyPage(current, nextPageCount))
+  }
+
   function reload() {
-    setState(loadSurveys())
+    applyLoadState(loadSurveys())
   }
 
   function handleColumnVisibilityChange(next: Set<string>) {
@@ -172,6 +214,11 @@ export function useSurveysPage() {
 
   function handleSortChange(next: DataTableSorting) {
     setSorting(next)
+    setPage(1)
+  }
+
+  function handlePageChange(next: number) {
+    setPage(clampSurveyPage(next, pageCount))
   }
 
   function handleGenerate() {
@@ -193,12 +240,9 @@ export function useSurveysPage() {
       }
 
       if (state.status === 'error') {
-        setState(loadSurveys())
+        applyLoadState(loadSurveys())
       } else {
-        setState({
-          status: 'ready',
-          surveys: [...state.surveys, result.data],
-        })
+        applyReadySurveys([...state.surveys, result.data])
       }
       showToast(t('surveys.generator.success'), { type: 'success' })
     } catch {
@@ -211,7 +255,7 @@ export function useSurveysPage() {
 
     if (!result.ok) {
       if (result.error.code === 'not_found') {
-        setState(loadSurveys())
+        applyLoadState(loadSurveys())
       }
       showToast(
         t(DELETE_ERROR_MESSAGE_KEYS[result.error.code] ?? 'surveys.deleteError.generic'),
@@ -220,14 +264,9 @@ export function useSurveysPage() {
       return
     }
 
-    setState((current) =>
-      current.status === 'ready'
-        ? {
-            status: 'ready',
-            surveys: current.surveys.filter((survey) => survey.id !== surveyId),
-          }
-        : current,
-    )
+    if (state.status === 'ready') {
+      applyReadySurveys(state.surveys.filter((survey) => survey.id !== surveyId))
+    }
     showToast(t('surveys.deleteSuccess'), { type: 'success' })
   }
 
@@ -235,6 +274,8 @@ export function useSurveysPage() {
     language,
     status: state.status,
     rows,
+    pageCount,
+    currentPage,
     pageTitle: t('surveys.title'),
     pageDescription: t('surveys.description'),
     createLabel: t('surveys.create'),
@@ -248,6 +289,9 @@ export function useSurveysPage() {
       actions: t('surveys.table.actions'),
     },
     columnVisibilityLabel: t('surveys.table.columnsLabel'),
+    paginationLabel: t('surveys.pagination.label'),
+    paginationPreviousLabel: t('surveys.pagination.previous'),
+    paginationNextLabel: t('surveys.pagination.next'),
     visibleColumns,
     sorting,
     editLabel: t('surveys.edit'),
@@ -266,5 +310,6 @@ export function useSurveysPage() {
     handleDelete,
     handleColumnVisibilityChange,
     handleSortChange,
+    handlePageChange,
   }
 }

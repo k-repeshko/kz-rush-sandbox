@@ -4,3 +4,8 @@
   gap: 1.5rem;
   min-width: 0;
 }
+
+.surveys-page__pagination {
+  align-self: flex-end;
+  max-width: 100%;
+}

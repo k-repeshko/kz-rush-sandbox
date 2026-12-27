@@ -9,6 +9,7 @@ import {
   EmptyState,
   FormattedDateTime,
   PageHeader,
+  Pagination,
   Result,
 } from '@kz-rush/site-ui'
 import type { DataTableColumn } from '@kz-rush/site-ui'
@@ -120,7 +121,7 @@ export function SurveysPage() {
             </Button>
           }
         />
-      ) : page.rows.length === 0 ? (
+      ) : page.pageCount === 0 ? (
         <EmptyState
           title={page.emptyTitle}
           description={page.emptyDescription}
@@ -146,6 +147,17 @@ export function SurveysPage() {
             onSortChange={page.handleSortChange}
             columnVisibility={{ visibleColumns: page.visibleColumns }}
           />
+          {page.pageCount > 1 && (
+            <Pagination
+              page={page.currentPage}
+              pageCount={page.pageCount}
+              onPageChange={page.handlePageChange}
+              previousLabel={page.paginationPreviousLabel}
+              nextLabel={page.paginationNextLabel}
+              aria-label={page.paginationLabel}
+              className="surveys-page__pagination"
+            />
+          )}
         </>
       )}
     </div>

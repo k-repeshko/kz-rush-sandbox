@@ -36,6 +36,11 @@ export const ru = {
       actions: 'Действия',
       columnsLabel: 'Столбцы',
     },
+    pagination: {
+      label: 'Навигация по страницам опросов',
+      previous: 'Назад',
+      next: 'Далее',
+    },
     types: {
       poll: 'Опрос',
       vote: 'Голосование',

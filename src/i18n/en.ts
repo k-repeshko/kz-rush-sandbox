@@ -34,6 +34,11 @@ export const en = {
       actions: 'Actions',
       columnsLabel: 'Columns',
     },
+    pagination: {
+      label: 'Surveys table pagination',
+      previous: 'Previous',
+      next: 'Next',
+    },
     types: {
       poll: 'Poll',
       vote: 'Vote',
