@@ -1,12 +1,6 @@
 import { Link } from '@kz-rush/site-ui'
-import type { ComponentPropsWithoutRef } from 'react'
 import { useRouteLink } from './RouteLink.logic.ts'
-
-type SiteUiLinkProps = ComponentPropsWithoutRef<typeof Link>
-
-export type RouteLinkProps = Omit<SiteUiLinkProps, 'href' | 'onClick'> & {
-  to: string
-}
+import type { RouteLinkProps } from './types.ts'
 
 export function RouteLink({ to, ...props }: RouteLinkProps) {
   const { href, handleClick } = useRouteLink(to)

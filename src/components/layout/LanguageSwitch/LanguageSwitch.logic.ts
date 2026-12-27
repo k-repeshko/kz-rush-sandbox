@@ -1,11 +1,6 @@
 import type { ChangeEvent } from 'react'
 import { isLanguage, useI18n } from '../../../i18n/index.ts'
-import type { Language } from '../../../i18n/index.ts'
-
-export type LanguageOption = {
-  value: Language
-  label: string
-}
+import type { LanguageOption } from './types.ts'
 
 export function useLanguageSwitch() {
   const { language, setLanguage, t } = useI18n()

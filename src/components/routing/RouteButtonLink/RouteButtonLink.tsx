@@ -1,10 +1,6 @@
 import { Button } from '@kz-rush/site-ui'
-import type { LinkButtonProps } from '@kz-rush/site-ui'
 import { useRouteButtonLink } from './RouteButtonLink.logic.ts'
-
-export type RouteButtonLinkProps = Omit<LinkButtonProps, 'href' | 'onClick'> & {
-  to: string
-}
+import type { RouteButtonLinkProps } from './types.ts'
 
 export function RouteButtonLink({ to, ...props }: RouteButtonLinkProps) {
   const { href, handleClick } = useRouteButtonLink(to)

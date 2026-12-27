@@ -9,7 +9,7 @@ import {
 } from '@kz-rush/site-ui'
 import { SurveyOptionsEditor } from '../SurveyOptionsEditor/index.ts'
 import { useSurveyQuestionEditor } from './SurveyQuestionEditor.logic.ts'
-import type { SurveyQuestionEditorProps } from './SurveyQuestionEditor.logic.ts'
+import type { SurveyQuestionEditorProps } from './types.ts'
 
 export function SurveyQuestionEditor(props: SurveyQuestionEditorProps) {
   const editor = useSurveyQuestionEditor(props)

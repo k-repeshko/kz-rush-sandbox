@@ -18,7 +18,7 @@ import {
 } from '@kz-rush/site-ui'
 import { SurveyStepEditor } from '../SurveyStepEditor/index.ts'
 import { useSurveyForm } from './SurveyForm.logic.ts'
-import type { SurveyFormProps } from './SurveyForm.logic.ts'
+import type { SurveyFormProps } from './types.ts'
 
 export function SurveyForm({
   initialDraft,

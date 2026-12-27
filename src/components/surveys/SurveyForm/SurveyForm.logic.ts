@@ -5,7 +5,6 @@ import type { MessageKey } from '../../../i18n/index.ts'
 import type {
   SurveyStorageError,
   SurveyStorageErrorCode,
-  SurveyStorageResult,
 } from '../../../storage/surveys/index.ts'
 import {
   SURVEY_TYPES,
@@ -25,26 +24,7 @@ import type {
   SurveyValidationCode,
   SurveyValidationIssue,
 } from '../../../utils/surveys/index.ts'
-
-export type SurveyFormSubmitHandler = (
-  draft: SurveyDraft,
-) => SurveyStorageResult<unknown>
-
-export type SurveyFormProps = {
-  /** Optional prefilled working copy for editing. Defaults to a new survey. */
-  initialDraft?: SurveyDraft
-  submitLabel: string
-  /**
-   * Called only after the draft passes validation and normalization. The page
-   * decides whether the clean record is created or updated.
-   */
-  onSubmit: SurveyFormSubmitHandler
-  /**
-   * Reports whether the working copy differs from the draft the form started
-   * with. Pages can use it to guard navigation away from unsaved changes.
-   */
-  onDirtyChange?: (isDirty: boolean) => void
-}
+import type { SurveyFormSubmitHandler } from './types.ts'
 
 const SURVEY_TYPE_LABEL_KEYS: Record<SurveyType, MessageKey> = {
   poll: 'surveys.types.poll',

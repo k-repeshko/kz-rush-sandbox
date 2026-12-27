@@ -2,10 +2,7 @@ import { useEffect } from 'react'
 import { useMatches } from 'react-router-dom'
 import { useI18n } from '../../../i18n/index.ts'
 import type { MessageKey } from '../../../i18n/index.ts'
-
-type AppRouteHandle = {
-  titleKey?: MessageKey
-}
+import type { AppRouteHandle } from './types.ts'
 
 function hasTitleKey(handle: unknown): handle is AppRouteHandle {
   return (

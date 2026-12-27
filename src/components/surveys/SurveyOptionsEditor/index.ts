@@ -3,4 +3,4 @@ export type {
   SelectableQuestionType,
   SurveyOptionRow,
   SurveyOptionsEditorProps,
-} from './SurveyOptionsEditor.logic.ts'
+} from './types.ts'

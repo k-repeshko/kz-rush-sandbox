@@ -11,21 +11,9 @@ import type {
   MoveDirection,
   QuestionType,
   SurveyDraftOption,
-  SurveyDraftQuestion,
 } from '../../../utils/surveys/index.ts'
 import type { SelectableQuestionType } from '../SurveyOptionsEditor/index.ts'
-
-export type SurveyQuestionEditorProps = {
-  question: SurveyDraftQuestion
-  questionIndex: number
-  questionCount: number
-  /** Root-relative path of this question, for example `steps[0].questions[1]`. */
-  path: string
-  errors: Record<string, string>
-  onChange: (question: SurveyDraftQuestion) => void
-  onMove: (direction: MoveDirection) => void
-  onRemove: () => void
-}
+import type { SurveyQuestionEditorProps } from './types.ts'
 
 const QUESTION_TYPE_LABEL_KEYS: Record<QuestionType, MessageKey> = {
   single_choice: 'surveys.editor.questionTypes.single_choice',
