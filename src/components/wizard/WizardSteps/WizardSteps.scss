@@ -16,9 +16,9 @@
 }
 
 .wizard-steps__item {
-  --wizard-step-soft: var(--rush-color-brand-soft);
-  --wizard-step-border: var(--rush-color-brand);
-  --wizard-step-strong: var(--rush-color-brand-text);
+  --wizard-step-soft: transparent;
+  --wizard-step-border: var(--rush-color-input);
+  --wizard-step-strong: var(--rush-color-foreground);
 
   display: flex;
   align-items: flex-start;
@@ -54,8 +54,14 @@
   border-color: var(--wizard-step-strong);
 }
 
+.wizard-steps__item[data-status='in-progress']:hover {
+  border-color: var(--rush-color-input);
+  background: var(--rush-color-accent);
+  color: var(--rush-color-accent-foreground);
+}
+
 .wizard-steps__item[aria-current='step'] {
-  box-shadow: inset 0 0 0 2px var(--rush-color-brand);
+  box-shadow: inset 0 0 0 2px var(--rush-color-foreground);
   font-weight: 600;
 }
 
@@ -69,14 +75,18 @@
   flex: none;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   width: 1.75rem;
   height: 1.75rem;
+  border: 1px solid var(--rush-color-input);
   border-radius: 50%;
+  background: transparent;
+}
+
+.wizard-steps__item[data-status='success'] .wizard-steps__marker,
+.wizard-steps__item[data-status='error'] .wizard-steps__marker {
+  border-color: var(--wizard-step-strong);
   background: var(--wizard-step-strong);
-  color: var(--rush-color-background);
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1;
 }
 
 .wizard-steps__text {
@@ -91,11 +101,6 @@
 }
 
 .wizard-steps__status {
-  font-size: 0.75rem;
-  line-height: 1.25;
-}
-
-.wizard-steps__item[data-status='in-progress'] .wizard-steps__status {
   position: absolute;
   width: 1px;
   height: 1px;
