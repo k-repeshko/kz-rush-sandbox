@@ -211,13 +211,15 @@ export function SurveyFormView(props: SurveyFormViewProps) {
           onBeforeNext={form.handleWizardNext}
           onSave={form.handleWizardSave}
           leadingActions={
-            <Button
-              type="button"
-              variant="outline"
-              onClick={form.handleAddStep}
-            >
-              {form.addStepLabel}
-            </Button>
+            form.canAddStep ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={form.handleAddStep}
+              >
+                {form.addStepLabel}
+              </Button>
+            ) : null
           }
         />
       </form>

@@ -208,6 +208,11 @@ export function useSurveyForm(
     }
   })
 
+  const canAddStep =
+    draft.steps.length === 0
+      ? activeStepId === SURVEY_DETAILS_STEP_ID
+      : activeStepId === draft.steps[draft.steps.length - 1].key
+
   const surveyTypeOptions = SURVEY_TYPES.map((type) => ({
     value: type,
     label: t(SURVEY_TYPE_LABEL_KEYS[type]),
@@ -249,6 +254,8 @@ export function useSurveyForm(
   }
 
   function handleAddStep() {
+    if (layout === 'wizard' && !canAddStep) return
+
     const newStep = createDefaultStep()
 
     if (layout === 'wizard') {
@@ -375,6 +382,7 @@ export function useSurveyForm(
     language,
     draft,
     activeStepId,
+    canAddStep,
     detailsWizardStep,
     stepWizardSteps,
     fieldErrors,
