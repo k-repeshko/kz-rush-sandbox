@@ -205,12 +205,16 @@ export function SurveyFormView(props: SurveyFormViewProps) {
           activeStepId={form.activeStepId}
           onStepChange={form.handleWizardStepChange}
           onSave={form.handleWizardSave}
+          leadingActions={
+            <Button
+              type="button"
+              variant="outline"
+              onClick={form.handleAddStep}
+            >
+              {form.addStepLabel}
+            </Button>
+          }
         />
-        <ActionGroup>
-          <Button type="button" variant="outline" onClick={form.handleAddStep}>
-            {form.addStepLabel}
-          </Button>
-        </ActionGroup>
       </form>
     )
   }

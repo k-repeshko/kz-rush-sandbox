@@ -16,6 +16,7 @@ export function WizardView({
   handleSave,
   activeStepId,
   onStepChange,
+  leadingActions,
 }: WizardViewProps) {
   if (activeStep === null) {
     return null
@@ -34,21 +35,37 @@ export function WizardView({
         <section className="wizard__body" aria-label={activeStep.label}>
           {activeStep.content}
         </section>
-        <ActionGroup justify="end" wrap className="wizard__actions">
-          {previousStep !== null ? (
-            <Button type="button" variant="outline" onClick={handleBack}>
-              {backLabel}
-            </Button>
+        <ActionGroup
+          justify="between"
+          align="center"
+          wrap
+          className="wizard__actions"
+        >
+          {leadingActions !== undefined && leadingActions !== null ? (
+            <ActionGroup align="center" wrap>
+              {leadingActions}
+            </ActionGroup>
           ) : null}
-          {nextStep !== null ? (
-            <Button type="button" onClick={handleNext}>
-              {nextLabel}
-            </Button>
-          ) : (
-            <Button type="button" onClick={handleSave}>
-              {saveLabel}
-            </Button>
-          )}
+          <ActionGroup
+            justify="end"
+            wrap
+            className="wizard__actions-navigation"
+          >
+            {previousStep !== null ? (
+              <Button type="button" variant="outline" onClick={handleBack}>
+                {backLabel}
+              </Button>
+            ) : null}
+            {nextStep !== null ? (
+              <Button type="button" onClick={handleNext}>
+                {nextLabel}
+              </Button>
+            ) : (
+              <Button type="button" onClick={handleSave}>
+                {saveLabel}
+              </Button>
+            )}
+          </ActionGroup>
         </ActionGroup>
       </div>
     </div>

@@ -10,6 +10,7 @@ export function Wizard(props: WizardProps) {
       {...wizard}
       activeStepId={props.activeStepId}
       onStepChange={props.onStepChange}
+      leadingActions={props.leadingActions}
     />
   )
 }

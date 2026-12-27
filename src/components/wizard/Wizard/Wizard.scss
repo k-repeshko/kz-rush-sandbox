@@ -22,6 +22,10 @@
   margin-top: 0.25rem;
 }
 
+.wizard__actions-navigation {
+  margin-inline-start: auto;
+}
+
 @media (max-width: 48rem) {
   .wizard {
     grid-template-columns: minmax(0, 1fr);
