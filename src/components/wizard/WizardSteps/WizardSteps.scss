@@ -16,9 +16,9 @@
 }
 
 .wizard-steps__item {
-  --wizard-step-soft: var(--rush-color-info-soft);
-  --wizard-step-border: var(--rush-color-info-border);
-  --wizard-step-strong: var(--rush-color-info-strong);
+  --wizard-step-soft: var(--rush-color-brand-soft);
+  --wizard-step-border: var(--rush-color-brand);
+  --wizard-step-strong: var(--rush-color-brand-text);
 
   display: flex;
   align-items: flex-start;
