@@ -132,16 +132,6 @@ export function SurveySubmissionsPageView(page: SurveySubmissionsPageViewProps) 
         title={page.surveyTitle || page.pageTitle}
         description={page.pageDescription}
         breadcrumbs={<PageBreadcrumbs items={page.breadcrumbs} />}
-        actions={
-          page.surveyId !== null ? (
-            <RouteButtonLink
-              to={`/surveys/${page.surveyId}/submissions/new`}
-              aria-label={page.takeLabel}
-            >
-              {page.takeSurveyLabel}
-            </RouteButtonLink>
-          ) : undefined
-        }
       />
       <DataTableToolbar
         start={
@@ -159,19 +149,6 @@ export function SurveySubmissionsPageView(page: SurveySubmissionsPageViewProps) 
             </div>
             <div className="survey-submissions-page__filter">
               <Select
-                value={page.typeFilter}
-                aria-label={page.typeFilterLabel}
-                onChange={(event) =>
-                  page.handleTypeFilterChange(event.currentTarget.value)
-                }
-              >
-                <option value="">{page.allTypesLabel}</option>
-                <option value="poll">{page.pollTypeLabel}</option>
-                <option value="vote">{page.voteTypeLabel}</option>
-              </Select>
-            </div>
-            <div className="survey-submissions-page__filter">
-              <Select
                 value={page.statusFilter}
                 aria-label={page.statusFilterLabel}
                 onChange={(event) =>
@@ -186,12 +163,22 @@ export function SurveySubmissionsPageView(page: SurveySubmissionsPageViewProps) 
           </>
         }
         end={
-          <DataTableColumnVisibility
-            columns={columns}
-            visibleColumns={page.visibleColumns}
-            onVisibilityChange={page.handleColumnVisibilityChange}
-            label={page.columnVisibilityLabel}
-          />
+          <ActionGroup wrap>
+            <DataTableColumnVisibility
+              columns={columns}
+              visibleColumns={page.visibleColumns}
+              onVisibilityChange={page.handleColumnVisibilityChange}
+              label={page.columnVisibilityLabel}
+            />
+            {page.surveyId !== null ? (
+              <RouteButtonLink
+                to={`/surveys/${page.surveyId}/submissions/new`}
+                aria-label={page.takeLabel}
+              >
+                {page.takeSurveyLabel}
+              </RouteButtonLink>
+            ) : null}
+          </ActionGroup>
         }
       />
       <DataTable

@@ -37,7 +37,6 @@ export const SUBMISSIONS_COLUMN_IDS = [
 ] as const
 
 export type SubmissionColumnId = (typeof SUBMISSIONS_COLUMN_IDS)[number]
-export type SubmissionTypeFilter = SurveyType | ''
 export type SubmissionStatusFilter = SubmissionStatus | ''
 
 export type SubmissionRow = {
@@ -65,10 +64,6 @@ export function parseSurveyId(value: string | undefined): number | null {
   return Number.isSafeInteger(surveyId) ? surveyId : null
 }
 
-export function parseSubmissionTypeFilter(value: string): SubmissionTypeFilter {
-  return value === 'poll' || value === 'vote' ? value : ''
-}
-
 export function parseSubmissionStatusFilter(value: string): SubmissionStatusFilter {
   return value === 'in_progress' || value === 'completed' ? value : ''
 }
@@ -76,16 +71,14 @@ export function parseSubmissionStatusFilter(value: string): SubmissionStatusFilt
 export function filterSubmissionRows(
   rows: readonly SubmissionRow[],
   playerQuery: string,
-  typeFilter: SubmissionTypeFilter,
   statusFilter: SubmissionStatusFilter,
 ): SubmissionRow[] {
   const normalizedQuery = playerQuery.trim().toLowerCase()
   return rows.filter((row) => {
     const matchesPlayer =
       normalizedQuery === '' || row.playerName.toLowerCase().includes(normalizedQuery)
-    const matchesType = typeFilter === '' || row.surveyType === typeFilter
     const matchesStatus = statusFilter === '' || row.status === statusFilter
-    return matchesPlayer && matchesType && matchesStatus
+    return matchesPlayer && matchesStatus
   })
 }
 
@@ -193,7 +186,6 @@ export function useSurveySubmissionsPage(surveyIdParam: string | undefined) {
   const [sorting, setSorting] = useState<DataTableSorting>(SUBMISSIONS_SORTING)
   const [page, setPage] = useState(1)
   const [playerQuery, setPlayerQuery] = useState('')
-  const [typeFilter, setTypeFilter] = useState<SubmissionTypeFilter>('')
   const [statusFilter, setStatusFilter] = useState<SubmissionStatusFilter>('')
   const [visibleColumns, setVisibleColumns] = useState<Set<string>>(
     () => new Set<string>(SUBMISSIONS_COLUMN_IDS),
@@ -233,7 +225,6 @@ export function useSurveySubmissionsPage(surveyIdParam: string | undefined) {
   const filteredRows = filterSubmissionRows(
     unorderedRows,
     playerQuery,
-    typeFilter,
     statusFilter,
   )
   const sortedRows = sortSubmissionRows(filteredRows, sorting, language)
@@ -251,7 +242,6 @@ export function useSurveySubmissionsPage(surveyIdParam: string | undefined) {
             filterSubmissionRows(
               mapSubmissionRows(nextState.survey, nextState.submissions),
               playerQuery,
-              typeFilter,
               statusFilter,
             ).length,
           )
@@ -296,11 +286,6 @@ export function useSurveySubmissionsPage(surveyIdParam: string | undefined) {
 
   function handlePlayerQueryChange(next: string) {
     setPlayerQuery(next)
-    setPage(1)
-  }
-
-  function handleTypeFilterChange(next: string) {
-    setTypeFilter(parseSubmissionTypeFilter(next))
     setPage(1)
   }
 
@@ -366,14 +351,9 @@ export function useSurveySubmissionsPage(surveyIdParam: string | undefined) {
     retryLabel: t('submissions.error.retry'),
     breadcrumbs,
     playerQuery,
-    typeFilter,
     statusFilter,
     playerSearchLabel: t('submissions.filters.playerLabel'),
     playerSearchPlaceholder: t('submissions.filters.playerPlaceholder'),
-    typeFilterLabel: t('submissions.filters.typeLabel'),
-    allTypesLabel: t('submissions.filters.allTypes'),
-    pollTypeLabel: t('submissions.types.poll'),
-    voteTypeLabel: t('submissions.types.vote'),
     statusFilterLabel: t('submissions.filters.statusLabel'),
     allStatusesLabel: t('submissions.filters.allStatuses'),
     inProgressLabel: t('submissions.statuses.inProgress'),
@@ -408,7 +388,6 @@ export function useSurveySubmissionsPage(surveyIdParam: string | undefined) {
     handleSortChange,
     handlePageChange,
     handlePlayerQueryChange,
-    handleTypeFilterChange,
     handleStatusFilterChange,
   }
 }
