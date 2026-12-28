@@ -6,6 +6,10 @@
   min-width: 0;
 }
 
+.wizard--without-steps {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .wizard__steps,
 .wizard__main,
 .wizard__body {

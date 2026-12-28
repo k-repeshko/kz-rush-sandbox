@@ -11,6 +11,7 @@ export function Wizard(props: WizardProps) {
       activeStepId={props.activeStepId}
       onStepChange={props.onStepChange}
       leadingActions={props.leadingActions}
+      showStepNavigation={props.showStepNavigation}
     />
   )
 }

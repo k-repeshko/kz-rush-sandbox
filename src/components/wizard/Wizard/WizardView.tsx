@@ -17,20 +17,23 @@ export function WizardView({
   activeStepId,
   onStepChange,
   leadingActions,
+  showStepNavigation = true,
 }: WizardViewProps) {
   if (activeStep === null) {
     return null
   }
 
   return (
-    <div className="wizard">
-      <div className="wizard__steps">
-        <WizardSteps
-          steps={stepMetadata}
-          activeStepId={activeStepId}
-          onStepSelect={onStepChange}
-        />
-      </div>
+    <div className={showStepNavigation ? 'wizard' : 'wizard wizard--without-steps'}>
+      {showStepNavigation ? (
+        <div className="wizard__steps">
+          <WizardSteps
+            steps={stepMetadata}
+            activeStepId={activeStepId}
+            onStepSelect={onStepChange}
+          />
+        </div>
+      ) : null}
       <div className="wizard__main">
         <section className="wizard__body" aria-label={activeStep.label}>
           {activeStep.content}

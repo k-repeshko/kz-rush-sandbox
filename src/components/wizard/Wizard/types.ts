@@ -10,6 +10,7 @@ export type WizardProps = {
   steps: readonly WizardStepContent[]
   activeStepId: string
   onStepChange: (stepId: string) => void
+  showStepNavigation?: boolean
   /** Optional guard run before Next opens the following step. */
   onBeforeNext?: () => boolean
   onSave: () => void
@@ -18,4 +19,7 @@ export type WizardProps = {
 }
 
 export type WizardViewProps = ReturnType<typeof useWizard> &
-  Pick<WizardProps, 'activeStepId' | 'onStepChange' | 'leadingActions'>
+  Pick<
+    WizardProps,
+    'activeStepId' | 'onStepChange' | 'leadingActions' | 'showStepNavigation'
+  >

@@ -11,3 +11,8 @@
   display: grid;
   gap: 0.75rem;
 }
+
+.survey-submission-page__required {
+  color: var(--rush-color-destructive-foreground);
+  font-weight: 600;
+}

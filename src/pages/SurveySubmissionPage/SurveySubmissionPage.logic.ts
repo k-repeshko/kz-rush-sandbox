@@ -7,9 +7,15 @@ import { useI18n } from '../../i18n/index.ts'
 import type {
   Survey,
   SurveyQuestion,
+  SurveyStep,
+} from '../../logic/survey/index.ts'
+import {
+  isChoiceQuestionType,
+  isEntityQuestionType,
 } from '../../logic/survey/index.ts'
 import type {
   SubmissionAnswerValue,
+  SubmissionValidationIssue,
   SurveySubmission,
   SurveySubmissionAnswer,
 } from '../../logic/submission/index.ts'
@@ -20,8 +26,7 @@ import {
   saveSubmissionProgress,
 } from '../../storage/submissions/index.ts'
 import { getSurvey } from '../../storage/surveys/index.ts'
-import { getUserLabel } from '../../logic/user/index.ts'
-import type { User } from '../../logic/user/types.ts'
+import { getUserLabel, USERS } from '../../logic/user/index.ts'
 import { getEntityOptions } from '../../logic/entity/index.ts'
 import { validateSubmissionStep } from '../../logic/submission/index.ts'
 
@@ -36,6 +41,26 @@ function parsePositiveId(value: string | undefined): number | null {
   if (value === undefined || !/^[1-9]\d*$/.test(value)) return null
   const parsed = Number(value)
   return Number.isSafeInteger(parsed) ? parsed : null
+}
+
+type QuestionValidationMessageByOrder = Record<number, string>
+
+function getCompletedStepOrders(
+  survey: Survey | null,
+  answers: SurveySubmissionAnswer[],
+): number[] {
+  if (survey === null) return []
+
+  return survey.survey.steps
+    .filter((step) => validateSubmissionStep(survey, step.step_order, answers).length === 0)
+    .map((step) => step.step_order)
+}
+
+function getRandomFixturePlayer() {
+  if (USERS.length === 0) return null
+
+  const index = Math.floor(Math.random() * USERS.length)
+  return USERS[index] ?? null
 }
 
 export function useSurveySubmissionPage(
@@ -128,7 +153,6 @@ export function useSurveySubmissionPage(
 
   const [submission, setSubmission] = useState<SurveySubmission | null>(initialSubmission)
   const submissionRef = useRef<SurveySubmission | null>(initialSubmission)
-  const [selectedPlayer, setSelectedPlayer] = useState<User | null>(null)
   const [activeStepOrder, setActiveStepOrder] = useState<number | null>(restoredActive ?? null)
   const [answers, setAnswers] = useState<SurveySubmissionAnswer[]>(
     initialSubmission?.answers.map((answer) => ({
@@ -136,9 +160,15 @@ export function useSurveySubmissionPage(
       value: Array.isArray(answer.value) ? [...answer.value] : answer.value,
     })) ?? [],
   )
+  const [completedStepOrders, setCompletedStepOrders] = useState<number[]>(
+    initialSubmission === null
+      ? []
+      : getCompletedStepOrders(initialSurvey, initialSubmission.answers),
+  )
   const [validationMessages, setValidationMessages] = useState<string[]>([])
+  const [questionValidationMessages, setQuestionValidationMessages] =
+    useState<QuestionValidationMessageByOrder>({})
   const [storageError, setStorageError] = useState<string | null>(null)
-  const [playerError, setPlayerError] = useState(false)
 
   const survey = initialSurvey
   const activeStep =
@@ -173,26 +203,74 @@ export function useSurveySubmissionPage(
     })
     guard.handleDirtyChange(true)
     setValidationMessages([])
+    setQuestionValidationMessages({})
     setStorageError(null)
   }
 
-  function handlePlayerChange(player: User) {
-    setSelectedPlayer(player)
-    setPlayerError(false)
-    setStorageError(null)
-    guard.handleDirtyChange(true)
+  function selectionCountMessage(question: SurveyQuestion): string {
+    const min = question.min_selections
+    const max = question.max_selections
+    if (max !== null && min === max) {
+      return t('submissions.wizard.validation.selectionExact', { count: min })
+    }
+    if (max === null) {
+      return t('submissions.wizard.validation.selectionMinimum', { min })
+    }
+    if (min === 0) {
+      return t('submissions.wizard.validation.selectionMaximum', { max })
+    }
+    return t('submissions.wizard.validation.selectionRange', { min, max })
+  }
+
+  function issueMessage(
+    question: SurveyQuestion | undefined,
+    issue: SubmissionValidationIssue,
+  ): string {
+    if (issue.code === 'answer_required') {
+      if (
+        question !== undefined &&
+        (isChoiceQuestionType(question.question_type) || isEntityQuestionType(question.question_type)) &&
+        question.min_selections > 0
+      ) {
+        return selectionCountMessage(question)
+      }
+      return t('submissions.wizard.validation.required')
+    }
+    if (issue.code === 'selection_count_invalid' && question !== undefined) {
+      return selectionCountMessage(question)
+    }
+    return t('submissions.wizard.validation.invalidAnswer')
+  }
+
+  function getQuestionValidationMessages(
+    step: SurveyStep | null,
+    issues: SubmissionValidationIssue[],
+  ): QuestionValidationMessageByOrder {
+    if (step === null) return {}
+
+    const messages: QuestionValidationMessageByOrder = {}
+    for (const issue of issues) {
+      const questionOrder = Number(issue.path.replace('answers.', ''))
+      if (!Number.isInteger(questionOrder)) continue
+      if (messages[questionOrder] !== undefined) continue
+      const question = step.questions.find((item) => item.question_order === questionOrder)
+      messages[questionOrder] = issueMessage(question, issue)
+    }
+
+    return messages
   }
 
   function ensureSubmission(): SurveySubmission | null {
     if (submissionRef.current !== null) return submissionRef.current
-    if (selectedPlayer === null) {
-      setPlayerError(true)
+    if (survey === null) return null
+    const player = getRandomFixturePlayer()
+    if (player === null) {
+      setStorageError(t('submissions.wizard.storageError.noFixturePlayers'))
       return null
     }
-    if (survey === null) return null
     const result = createSubmission(survey.id, {
-      id: selectedPlayer.id,
-      name: getUserLabel(selectedPlayer),
+      id: player.id,
+      name: getUserLabel(player),
     })
     if (!result.ok) {
       setStorageError(storageErrorDescription(result.error))
@@ -203,32 +281,43 @@ export function useSurveySubmissionPage(
     return result.data
   }
 
+  function answersForStepPersistence(stepOrder: number): SurveySubmissionAnswer[] {
+    if (survey === null) return answers
+
+    const allowedQuestionOrders = new Set<number>()
+    for (const step of survey.survey.steps) {
+      if (step.step_order > stepOrder) continue
+      for (const question of step.questions) {
+        allowedQuestionOrders.add(question.question_order)
+      }
+    }
+
+    return answers.filter((answer) => allowedQuestionOrders.has(answer.question_order))
+  }
+
   function persistCurrentStep(complete: boolean): boolean {
     if (survey === null || activeStepOrder === null) return false
-    if (submissionRef.current === null && selectedPlayer === null) {
-      setPlayerError(true)
-      setValidationMessages([])
-      setStorageError(null)
-      return false
-    }
     const issues = validateSubmissionStep(survey, activeStepOrder, answers)
     if (issues.length > 0) {
-      setValidationMessages(issues.map((issue) =>
-        issue.code === 'answer_required'
-          ? t('submissions.wizard.validation.required')
-          : t('submissions.wizard.validation.invalidAnswer'),
-      ))
+      const byQuestion = getQuestionValidationMessages(activeStep, issues)
+      const stepMessages = Object.values(byQuestion)
+      setQuestionValidationMessages(byQuestion)
+      setValidationMessages(
+        stepMessages.length > 0 ? stepMessages : [t('submissions.wizard.validation.invalidAnswer')],
+      )
       setStorageError(null)
       return false
     }
     const record = ensureSubmission()
     if (record === null) return false
+    const persistedAnswers = complete ? answers : answersForStepPersistence(activeStepOrder)
     const result = complete
-      ? completeSubmission(record.id, activeStepOrder, answers)
-      : saveSubmissionProgress(record.id, activeStepOrder, answers)
+      ? completeSubmission(record.id, activeStepOrder, persistedAnswers)
+      : saveSubmissionProgress(record.id, activeStepOrder, persistedAnswers)
     if (!result.ok) {
       setStorageError(storageErrorDescription(result.error))
       setValidationMessages([])
+      setQuestionValidationMessages({})
       return false
     }
     submissionRef.current = result.data
@@ -239,6 +328,10 @@ export function useSurveySubmissionPage(
     })))
     guard.allowNavigation()
     setValidationMessages([])
+    setQuestionValidationMessages({})
+    setCompletedStepOrders((current) =>
+      current.includes(activeStepOrder) ? current : [...current, activeStepOrder],
+    )
     setStorageError(null)
     if (!complete && isNew) {
       navigate(`/surveys/${survey.id}/submissions/${result.data.id}`, { replace: true })
@@ -267,21 +360,47 @@ export function useSurveySubmissionPage(
     setActiveStepOrder(target.step_order)
   }
 
-  const wizardSteps = sortedSteps.map((step, index) => ({
+  const wizardSteps = sortedSteps.map((step) => ({
     id: `step-${step.step_order}`,
     label: step.title,
-    status: index < activeIndex
+    status: step.step_order === activeStepOrder
+      ? 'in-progress' as const
+      : completedStepOrders.includes(step.step_order)
       ? 'success' as const
-      : index === activeIndex
-        ? 'in-progress' as const
         : 'in-progress' as const,
   }))
+
+  function requiredLabel(question: SurveyQuestion): string | null {
+    return question.is_required ? t('submissions.wizard.requiredLabel') : null
+  }
+
+  function selectionGuidance(question: SurveyQuestion): string | null {
+    if (!isChoiceQuestionType(question.question_type) && !isEntityQuestionType(question.question_type)) {
+      return null
+    }
+
+    const min = question.min_selections
+    const max = question.max_selections
+    if (max !== null && min === max) {
+      return t('submissions.wizard.selectionGuidance.exact', { count: min })
+    }
+    if (max === null && min > 0) {
+      return t('submissions.wizard.selectionGuidance.minimum', { min })
+    }
+    if (max !== null && min === 0) {
+      return t('submissions.wizard.selectionGuidance.maximum', { max })
+    }
+    if (max !== null) {
+      return t('submissions.wizard.selectionGuidance.range', { min, max })
+    }
+
+    return null
+  }
 
   return {
     state,
     survey,
     submission,
-    selectedPlayer,
     activeStep,
     activeStepOrder,
     activeStepId: activeStepOrder === null ? '' : `step-${activeStepOrder}`,
@@ -289,16 +408,16 @@ export function useSurveySubmissionPage(
     answers,
     answerValue,
     setAnswer,
-    handlePlayerChange,
     handleBeforeNext,
     handleSave,
     handleStepChange,
     validationMessages,
+    questionValidationMessages,
+    requiredLabel,
+    selectionGuidance,
     validationTitle: t('submissions.wizard.validation.title'),
     storageError,
     storageErrorTitle: t('submissions.wizard.storageError.title'),
-    playerError,
-    playerErrorMessage: t('submissions.wizard.playerRequired'),
     breadcrumbs,
     language,
     isNew,
@@ -320,11 +439,6 @@ export function useSurveySubmissionPage(
       ? storageErrorDescription({ code: state.errorCode })
       : null,
     completedTitle: t('submissions.wizard.completedTitle'),
-    playerLabel: t('submissions.wizard.playerLabel'),
-    playerPlaceholder: t('submissions.wizard.playerPlaceholder'),
-    playerSearchPlaceholder: t('submissions.wizard.playerSearchPlaceholder'),
-    playerSearchAriaLabel: t('submissions.wizard.playerSearchAriaLabel'),
-    playerEmptyText: t('submissions.wizard.playerEmptyText'),
     getEntityOptions,
   }
 }

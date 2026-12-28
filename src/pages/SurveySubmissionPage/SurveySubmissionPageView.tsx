@@ -12,7 +12,6 @@ import {
   Input,
   PageHeader,
   Result,
-  SearchableSelect,
   Select,
   Textarea,
 } from '@kz-rush/site-ui'
@@ -23,7 +22,6 @@ import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.
 import { UnsavedChangesDialog } from '../../components/surveys/UnsavedChangesDialog/index.ts'
 import { Wizard } from '../../components/wizard/Wizard/index.ts'
 import type { WizardStepContent } from '../../components/wizard/Wizard/index.ts'
-import { getUserLabel, USERS } from '../../logic/user/index.ts'
 import type { SurveyQuestion } from '../../logic/survey/index.ts'
 import type { SurveySubmissionPageViewProps } from './types.ts'
 
@@ -79,14 +77,23 @@ export function SurveySubmissionPageView(page: SurveySubmissionPageViewProps) {
   const renderQuestion = (question: SurveyQuestion) => {
     const value = page.answerValue(question.question_order)
     const fieldId = `submission-question-${question.question_order}`
-    const error =
-      page.validationMessages.length > 0 &&
-      page.answers.some((answer) => answer.question_order === question.question_order)
-        ? page.validationMessages[0]
-        : undefined
+    const error = page.questionValidationMessages[question.question_order]
+    const requiredLabel = page.requiredLabel(question)
+    const selectionGuidance = page.selectionGuidance(question)
+    const label = requiredLabel === null
+      ? question.question_text
+      : (
+          <span>
+            {question.question_text}
+            {' '}
+            <span className="survey-submission-page__required">
+              {requiredLabel}
+            </span>
+          </span>
+        )
     if (question.question_type === 'text_short') {
       return (
-        <FormField id={fieldId} label={question.question_text} error={error}>
+        <FormField id={fieldId} label={label} error={error}>
           {(controlProps) => (
             <Input
               {...controlProps}
@@ -103,7 +110,7 @@ export function SurveySubmissionPageView(page: SurveySubmissionPageViewProps) {
     }
     if (question.question_type === 'text_long') {
       return (
-        <FormField id={fieldId} label={question.question_text} error={error}>
+        <FormField id={fieldId} label={label} error={error}>
           {(controlProps) => (
             <Textarea
               {...controlProps}
@@ -121,7 +128,7 @@ export function SurveySubmissionPageView(page: SurveySubmissionPageViewProps) {
     }
     if (question.question_type === 'single_choice') {
       return (
-        <FormField id={fieldId} label={question.question_text} error={error}>
+        <FormField id={fieldId} label={label} error={error}>
           {(controlProps) => (
             <Select
               {...controlProps}
@@ -150,7 +157,12 @@ export function SurveySubmissionPageView(page: SurveySubmissionPageViewProps) {
     if (question.question_type === 'multiple_choice') {
       const selected = Array.isArray(value) ? value : []
       return (
-        <FormField id={fieldId} label={question.question_text} error={error}>
+        <FormField
+          id={fieldId}
+          label={label}
+          description={selectionGuidance ?? undefined}
+          error={error}
+        >
           {() => (
             <div className="survey-submission-page__choices">
               {question.options.map((option) => (
@@ -177,7 +189,12 @@ export function SurveySubmissionPageView(page: SurveySubmissionPageViewProps) {
     const selected = Array.isArray(value) ? value : []
     const options = page.getEntityOptions(question.question_type)
     return (
-      <FormField id={fieldId} label={question.question_text} error={error}>
+      <FormField
+        id={fieldId}
+        label={label}
+        description={selectionGuidance ?? undefined}
+        error={error}
+      >
         {() => (
           <div className="survey-submission-page__choices">
             {options.map((option) => (
@@ -253,55 +270,14 @@ export function SurveySubmissionPageView(page: SurveySubmissionPageViewProps) {
           <AlertDescription>{page.storageError}</AlertDescription>
         </Alert>
       ) : null}
-      {page.isNew && page.submission === null ? (
-        <Card>
-          <CardHeader>
-            <CardTitle role="heading" aria-level={2}>
-              {page.playerLabel}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <FormField
-              id="submission-player"
-              label={page.playerLabel}
-              error={page.playerError ? page.playerErrorMessage : undefined}
-            >
-              {(controlProps) => (
-                <SearchableSelect
-                  {...controlProps}
-                  options={USERS}
-                  value={page.selectedPlayer}
-                  onValueChange={page.handlePlayerChange}
-                  getOptionValue={(user) => user.id}
-                  getOptionLabel={getUserLabel}
-                  getOptionKeywords={(user) => [user.name, user.email]}
-                  placeholder={page.playerPlaceholder}
-                  searchPlaceholder={page.playerSearchPlaceholder}
-                  searchAriaLabel={page.playerSearchAriaLabel}
-                  resultsAriaLabel={page.playerLabel}
-                  emptyText={page.playerEmptyText}
-                  invalid={page.playerError}
-                />
-              )}
-            </FormField>
-            {page.survey && page.activeStepOrder !== null ? (
-              <Wizard
-                steps={wizardSteps}
-                activeStepId={page.activeStepId}
-                onStepChange={page.handleStepChange}
-                onBeforeNext={page.handleBeforeNext}
-                onSave={page.handleSave}
-              />
-            ) : null}
-          </CardContent>
-        </Card>
-      ) : page.survey && page.activeStepOrder !== null ? (
+      {page.survey && page.activeStepOrder !== null ? (
         <Wizard
           steps={wizardSteps}
           activeStepId={page.activeStepId}
           onStepChange={page.handleStepChange}
           onBeforeNext={page.handleBeforeNext}
           onSave={page.handleSave}
+          showStepNavigation={false}
         />
       ) : null}
       <UnsavedChangesDialog
