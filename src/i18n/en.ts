@@ -277,6 +277,11 @@ export const en = {
         text: 'Question text',
         type: 'Question type',
         required: 'Required',
+        answerMode: 'Answer mode',
+        answerModeDescription:
+          'Choose fixed options to preselect players or maps, or search mode to let participants search later.',
+        answerModeFixed: 'Fixed options',
+        answerModeSearch: 'Search by participant',
         add: 'Add question',
         moveUp: 'Move question {index} up',
         moveDown: 'Move question {index} down',
@@ -293,6 +298,9 @@ export const en = {
         sectionTitle: 'Options',
         choiceHelp: 'People choose their answer from these options.',
         entityHelp: 'Search for a player or map to add it as an answer option.',
+        entitySearchHelp: 'Participants will search for a player or map when answering.',
+        entitySearchDescription:
+          'No fixed options are required in search mode. Participants will search and choose an applicable player or map.',
         empty: 'No options yet.',
         title: 'Option {index}',
         label: 'Option text',

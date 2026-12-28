@@ -1,6 +1,7 @@
 import type { EntityOption } from '../../../logic/entity/index.ts'
 import type {
   ChoiceQuestionType,
+  EntityAnswerMode,
   EntityQuestionType,
   SurveyDraftOption,
 } from '../../../logic/survey/index.ts'
@@ -10,6 +11,7 @@ export type SelectableQuestionType = ChoiceQuestionType | EntityQuestionType
 
 export type SurveyOptionsEditorProps = {
   questionType: SelectableQuestionType
+  entityAnswerMode: EntityAnswerMode
   options: SurveyDraftOption[]
   /** Root-relative path of the owning question, for example `steps[0].questions[1]`. */
   questionPath: string

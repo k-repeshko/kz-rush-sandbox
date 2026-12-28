@@ -30,7 +30,11 @@ export function SurveyOptionsEditorView(editor: SurveyOptionsEditorViewProps) {
         </Alert>
       ) : null}
 
-      {editor.rows.length === 0 ? (
+      {editor.isSearchMode ? (
+        <p className="survey-options-editor__search-description">
+          {editor.searchModeDescription}
+        </p>
+      ) : editor.rows.length === 0 ? (
         <p className="survey-options-editor__empty">{editor.emptyLabel}</p>
       ) : (
         <div className="survey-options-editor__list">
@@ -140,11 +144,13 @@ export function SurveyOptionsEditorView(editor: SurveyOptionsEditorViewProps) {
         </div>
       )}
 
-      <ActionGroup>
-        <Button type="button" variant="outline" onClick={editor.handleAdd}>
-          {editor.addLabel}
-        </Button>
-      </ActionGroup>
+      {editor.isSearchMode ? null : (
+        <ActionGroup>
+          <Button type="button" variant="outline" onClick={editor.handleAdd}>
+            {editor.addLabel}
+          </Button>
+        </ActionGroup>
+      )}
     </section>
   )
 }

@@ -10,6 +10,7 @@ import type { SurveyOptionRow, SurveyOptionsEditorProps } from './types.ts'
 
 export function useSurveyOptionsEditor({
   questionType,
+  entityAnswerMode,
   options,
   questionPath,
   errors,
@@ -18,6 +19,7 @@ export function useSurveyOptionsEditor({
   const { t } = useI18n()
   const isEntity =
     questionType === 'entity_player' || questionType === 'entity_map'
+  const isSearchMode = isEntity && entityAnswerMode === 'search'
   const entityOptions = isEntity ? getEntityOptions(questionType) : []
 
   const rows: SurveyOptionRow[] = options.map((option, index) => {
@@ -92,14 +94,20 @@ export function useSurveyOptionsEditor({
 
   return {
     isEntity,
+    isSearchMode,
     entityOptions,
     entityCopy: questionType === 'entity_player' ? playerCopy : mapCopy,
     rows,
-    optionsError: errors[`${questionPath}.options`] ?? null,
+    optionsError: isSearchMode ? null : (errors[`${questionPath}.options`] ?? null),
     sectionTitle: t('surveys.editor.options.sectionTitle'),
     sectionHelp: t(
-      isEntity ? 'surveys.editor.options.entityHelp' : 'surveys.editor.options.choiceHelp',
+      isEntity
+        ? isSearchMode
+          ? 'surveys.editor.options.entitySearchHelp'
+          : 'surveys.editor.options.entityHelp'
+        : 'surveys.editor.options.choiceHelp',
     ),
+    searchModeDescription: t('surveys.editor.options.entitySearchDescription'),
     emptyLabel: t('surveys.editor.options.empty'),
     addLabel: t('surveys.editor.options.add'),
     optionTextPlaceholder: t('surveys.editor.options.label'),

@@ -3,11 +3,14 @@ import { useI18n } from '../../../i18n/index.ts'
 import type { MessageKey } from '../../../i18n/index.ts'
 import {
   QUESTION_TYPES,
+  isEntityQuestionType,
   isQuestionType,
   isTextQuestionType,
+  withEntityAnswerMode,
   withQuestionType,
 } from '../../../logic/survey/index.ts'
 import type {
+  EntityAnswerMode,
   MoveDirection,
   QuestionType,
   SurveyDraftOption,
@@ -38,6 +41,9 @@ export function useSurveyQuestionEditor({
   const questionType = question.question_type
   const isText = isTextQuestionType(questionType)
   const isSingleChoice = questionType === 'single_choice'
+  const isEntity = isEntityQuestionType(questionType)
+  const entityAnswerMode: Exclude<EntityAnswerMode, null> =
+    question.entity_answer_mode === 'search' ? 'search' : 'fixed'
   const hasSelectionRange = !isText && !isSingleChoice
   const selectableType: SelectableQuestionType | null = isText
     ? null
@@ -56,6 +62,14 @@ export function useSurveyQuestionEditor({
     const nextType = event.target.value
     if (isQuestionType(nextType)) {
       onChange(withQuestionType(question, nextType))
+    }
+  }
+
+  function handleEntityAnswerModeChange(event: ChangeEvent<HTMLSelectElement>) {
+    const mode = event.target.value
+    if (mode === 'fixed' || mode === 'search') {
+      if (mode === entityAnswerMode) return
+      onChange(withEntityAnswerMode(question, mode))
     }
   }
 
@@ -100,6 +114,10 @@ export function useSurveyQuestionEditor({
     textLabel: t('surveys.editor.questions.text'),
     typeLabel: t('surveys.editor.questions.type'),
     requiredLabel: t('surveys.editor.questions.required'),
+    answerModeLabel: t('surveys.editor.questions.answerMode'),
+    answerModeDescription: t('surveys.editor.questions.answerModeDescription'),
+    answerModeFixed: t('surveys.editor.questions.answerModeFixed'),
+    answerModeSearch: t('surveys.editor.questions.answerModeSearch'),
     minLabel: t('surveys.editor.questions.minSelections'),
     maxLabel: t('surveys.editor.questions.maxSelections'),
     selectionRangeHelp: t('surveys.editor.questions.selectionRangeHelp'),
@@ -119,6 +137,8 @@ export function useSurveyQuestionEditor({
     questionTypeOptions,
     isText,
     isSingleChoice,
+    isEntity,
+    entityAnswerMode,
     hasSelectionRange,
     selectableType,
     canMoveUp: questionIndex > 0,
@@ -126,6 +146,7 @@ export function useSurveyQuestionEditor({
     handleTextChange,
     handleTypeChange,
     handleRequiredChange,
+    handleEntityAnswerModeChange,
     handleMinSelectionsChange,
     handleMaxSelectionsChange,
     handlePlaceholderChange,

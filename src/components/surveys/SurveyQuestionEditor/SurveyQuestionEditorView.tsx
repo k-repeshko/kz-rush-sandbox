@@ -112,6 +112,25 @@ export function SurveyQuestionEditorView(props: SurveyQuestionEditorViewProps) {
           </FormField>
         </div>
 
+        {editor.isEntity ? (
+          <FormField
+            id={`survey-question-${question.key}-answer-mode`}
+            label={editor.answerModeLabel}
+            description={editor.answerModeDescription}
+          >
+            {(controlProps) => (
+              <Select
+                {...controlProps}
+                value={editor.entityAnswerMode}
+                onChange={editor.handleEntityAnswerModeChange}
+              >
+                <option value="fixed">{editor.answerModeFixed}</option>
+                <option value="search">{editor.answerModeSearch}</option>
+              </Select>
+            )}
+          </FormField>
+        ) : null}
+
         {editor.isText ? (
           <FormField
             id={`survey-question-${question.key}-placeholder`}
@@ -194,6 +213,7 @@ export function SurveyQuestionEditorView(props: SurveyQuestionEditorViewProps) {
         {editor.selectableType !== null ? (
           <SurveyOptionsEditor
             questionType={editor.selectableType}
+            entityAnswerMode={question.entity_answer_mode}
             options={question.options}
             questionPath={props.path}
             errors={props.errors}
