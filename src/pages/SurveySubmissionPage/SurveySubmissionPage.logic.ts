@@ -45,6 +45,12 @@ function parsePositiveId(value: string | undefined): number | null {
 
 type QuestionValidationMessageByOrder = Record<number, string>
 
+function getEffectiveMinimumSelections(question: SurveyQuestion): number {
+  return question.is_required
+    ? Math.max(1, question.min_selections)
+    : question.min_selections
+}
+
 function getCompletedStepOrders(
   survey: Survey | null,
   answers: SurveySubmissionAnswer[],
@@ -219,7 +225,7 @@ export function useSurveySubmissionPage(
   }
 
   function selectionCountMessage(question: SurveyQuestion): string {
-    const min = question.min_selections
+    const min = getEffectiveMinimumSelections(question)
     const max = question.max_selections
     if (max !== null && min === max) {
       return t('submissions.wizard.validation.selectionExact', { count: min })
@@ -393,7 +399,7 @@ export function useSurveySubmissionPage(
       return null
     }
 
-    const min = question.min_selections
+    const min = getEffectiveMinimumSelections(question)
     const max = question.max_selections
     if (max !== null && min === max) {
       return t('submissions.wizard.selectionGuidance.exact', { count: min })

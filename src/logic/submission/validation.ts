@@ -31,6 +31,12 @@ export type SubmissionValidationIssue = {
   path: string
 }
 
+function getEffectiveMinimumSelections(question: SurveyQuestion): number {
+  return question.is_required
+    ? Math.max(1, question.min_selections)
+    : question.min_selections
+}
+
 function isPositiveInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1
 }
@@ -144,9 +150,9 @@ export function validateSubmissionAnswer(
       issues.push({ code: 'choice_option_invalid', path })
     }
     const count = value.length
+    const minSelections = getEffectiveMinimumSelections(question)
     if (
-      (count === 0 && question.is_required) ||
-      (question.min_selections > 0 && count < question.min_selections) ||
+      count < minSelections ||
       (question.max_selections !== null && count > question.max_selections)
     ) {
       issues.push({ code: 'selection_count_invalid', path })
@@ -163,9 +169,9 @@ export function validateSubmissionAnswer(
       issues.push({ code: 'entity_id_invalid', path })
     }
     const count = value.length
+    const minSelections = getEffectiveMinimumSelections(question)
     if (
-      (count === 0 && question.is_required) ||
-      (question.min_selections > 0 && count < question.min_selections) ||
+      count < minSelections ||
       (question.max_selections !== null && count > question.max_selections)
     ) {
       issues.push({ code: 'selection_count_invalid', path })
@@ -218,10 +224,11 @@ export function validateSubmissionStep(
   step.questions.forEach((question) => {
     const answer = answers.find((item) => item.question_order === question.question_order)
     if (answer === undefined) {
+      const minSelections = getEffectiveMinimumSelections(question)
       if (
         (question.question_type === 'multiple_choice' ||
           isEntityQuestionType(question.question_type)) &&
-        (question.is_required || question.min_selections > 0)
+        minSelections > 0
       ) {
         issues.push({
           code: 'selection_count_invalid',
