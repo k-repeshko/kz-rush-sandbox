@@ -13,6 +13,8 @@ import type {
 } from '../../logic/submission/index.ts'
 import {
   parseStoredSurveyCollection,
+  isChoiceQuestionType,
+  isEntityQuestionType,
 } from '../../logic/survey/index.ts'
 import type { Survey } from '../../logic/survey/index.ts'
 import {
@@ -336,9 +338,20 @@ export function completeSubmission(
   const answerOrders = new Set(mergedAnswers.map((answer) => answer.question_order))
   survey.survey.steps.forEach((step) => {
     step.questions.forEach((question) => {
-      if (!answerOrders.has(question.question_order) && question.is_required) {
+      if (
+        !answerOrders.has(question.question_order) &&
+        (question.is_required ||
+          ((isChoiceQuestionType(question.question_type) ||
+            isEntityQuestionType(question.question_type)) &&
+            question.min_selections > 0))
+      ) {
         issues.push({
-          code: 'answer_required',
+          code:
+            (isChoiceQuestionType(question.question_type) ||
+              isEntityQuestionType(question.question_type)) &&
+            question.min_selections > 0
+              ? 'selection_count_invalid'
+              : 'answer_required',
           path: `answers.${question.question_order}`,
         })
       }
