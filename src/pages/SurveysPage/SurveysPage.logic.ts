@@ -82,6 +82,8 @@ export type SurveyRow = {
   updatedAt: string
   editTo: string
   editLabel: string
+  submissionsTo: string
+  submissionsLabel: string
   deleteLabel: string
   deleteDescription: string
 }
@@ -198,6 +200,8 @@ export function useSurveysPage() {
       updatedAt: survey.updated_at,
       editTo: `/surveys/${survey.id}/edit`,
       editLabel: t('surveys.editLabel', { title: survey.survey.title }),
+      submissionsTo: `/surveys/${survey.id}/submissions`,
+      submissionsLabel: t('surveys.submissionsLabel', { title: survey.survey.title }),
       deleteLabel: t('surveys.deleteLabel', { title: survey.survey.title }),
       deleteDescription: t('surveys.deleteDialog.description', {
         title: survey.survey.title,
@@ -353,6 +357,7 @@ export function useSurveysPage() {
     visibleColumns,
     sorting,
     editLabel: t('surveys.edit'),
+    submissionsLabel: t('surveys.submissions'),
     deleteLabel: t('surveys.delete'),
     deleteDialogTitle: t('surveys.deleteDialog.title'),
     deleteDialogConfirmLabel: t('surveys.deleteDialog.confirm'),

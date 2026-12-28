@@ -32,6 +32,91 @@ export const en = {
   footer: {
     copyright: '© {year} KZ-Rush',
   },
+  submissions: {
+    title: 'Survey submissions',
+    description: 'Review submissions for this survey.',
+    invalidId: {
+      title: 'Invalid survey link',
+      description:
+        'The survey ID in this link is not valid. Return to the surveys list and choose a survey.',
+    },
+    notFound: {
+      title: 'Survey not found',
+      description: 'This survey does not exist or was deleted.',
+    },
+    error: {
+      title: 'Could not load submissions',
+      malformed: 'The saved submission or survey data is damaged or invalid. It has not been changed.',
+      unavailable: 'Browser storage is not available. Check your browser settings and try again.',
+      missingSurvey: 'The survey for these submissions could not be found.',
+      validation: 'The saved submissions contain invalid data.',
+      generic: 'The saved submissions could not be read. Try again.',
+      retry: 'Try again',
+    },
+    backToSurveys: 'Back to surveys',
+    takeSurvey: 'Take survey',
+    takeLabel: 'Take survey: {title}',
+    continue: 'Continue',
+    continueLabel: 'Continue submission for {player}',
+    completedContinueLabel: 'Submission for {player} is completed',
+    table: {
+      player: 'Player',
+      type: 'Type',
+      status: 'Status',
+      createdAt: 'Created',
+      updatedAt: 'Updated',
+      actions: 'Actions',
+      columnsLabel: 'Columns',
+    },
+    statuses: {
+      inProgress: 'In progress',
+      completed: 'Completed',
+    },
+    types: {
+      poll: 'Poll',
+      vote: 'Vote',
+    },
+    filters: {
+      playerLabel: 'Search submissions by player',
+      playerPlaceholder: 'Search by player...',
+      typeLabel: 'Filter submissions by survey type',
+      allTypes: 'All types',
+      statusLabel: 'Filter submissions by status',
+      allStatuses: 'All statuses',
+    },
+    pagination: {
+      label: 'Submissions table pagination',
+      previous: 'Previous',
+      next: 'Next',
+    },
+    delete: 'Delete',
+    deleteLabel: 'Delete submission for {player}',
+    deleteDialog: {
+      title: 'Delete submission?',
+      description:
+        'This will permanently delete the submission by “{player}”. This action cannot be undone.',
+      confirm: 'Delete submission',
+      cancel: 'Cancel',
+    },
+    deleteSuccess: 'Submission deleted.',
+    deleteError: {
+      notFound: 'The submission no longer exists. The list has been refreshed.',
+      malformed: 'The saved submission data is damaged or invalid. The submission was not deleted.',
+      unavailable: 'Browser storage is not available. The submission was not deleted.',
+      quota: 'Browser storage is full. The submission was not deleted.',
+      write: 'The submission was not deleted because it could not be written to browser storage. Try again.',
+      missingSurvey: 'The survey no longer exists. The submission was not deleted.',
+      generic: 'The submission could not be deleted. Try again.',
+    },
+    empty: {
+      title: 'No submissions yet',
+      description: 'Take this survey to create the first submission.',
+    },
+    filteredEmpty: {
+      title: 'No matching submissions',
+      description: 'Try changing the player search or filters.',
+    },
+  },
   notFound: {
     title: 'Page not found',
     description: 'The page you are looking for does not exist or has been moved.',
@@ -71,6 +156,8 @@ export const en = {
     },
     edit: 'Edit',
     editLabel: 'Edit survey: {title}',
+    submissions: 'Submissions',
+    submissionsLabel: 'View submissions for survey: {title}',
     delete: 'Delete',
     deleteLabel: 'Delete survey: {title}',
     deleteDialog: {

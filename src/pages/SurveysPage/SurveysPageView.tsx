@@ -66,6 +66,9 @@ export function SurveysPageView(page: SurveysPageViewProps) {
       sortable: true,
       cell: (row) => (
         <ActionGroup wrap>
+          <RouteLink to={row.submissionsTo} aria-label={row.submissionsLabel}>
+            {page.submissionsLabel}
+          </RouteLink>
           <RouteLink to={row.editTo} aria-label={row.editLabel}>
             {page.editLabel}
           </RouteLink>

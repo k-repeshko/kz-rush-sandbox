@@ -4,6 +4,7 @@ import type { MessageKey } from './i18n/index.ts'
 import { NotFoundPage } from './pages/NotFoundPage/index.ts'
 import { SurveyCreatePage } from './pages/SurveyCreatePage/index.ts'
 import { SurveyEditPage } from './pages/SurveyEditPage/index.ts'
+import { SurveySubmissionsPage } from './pages/SurveySubmissionsPage/index.ts'
 import { SurveysPage } from './pages/SurveysPage/index.ts'
 
 type AppRouteHandle = {
@@ -29,6 +30,11 @@ export const router = createBrowserRouter([
         path: 'surveys/:survey_id/edit',
         element: <SurveyEditPage />,
         handle: { titleKey: 'surveys.editPage.title' } satisfies AppRouteHandle,
+      },
+      {
+        path: 'surveys/:survey_id/submissions',
+        element: <SurveySubmissionsPage />,
+        handle: { titleKey: 'submissions.title' } satisfies AppRouteHandle,
       },
       {
         path: '*',
