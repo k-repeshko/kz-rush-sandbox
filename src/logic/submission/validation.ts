@@ -218,7 +218,16 @@ export function validateSubmissionStep(
   step.questions.forEach((question) => {
     const answer = answers.find((item) => item.question_order === question.question_order)
     if (answer === undefined) {
-      if (question.is_required) {
+      if (
+        (isChoiceQuestionType(question.question_type) ||
+          isEntityQuestionType(question.question_type)) &&
+        (question.is_required || question.min_selections > 0)
+      ) {
+        issues.push({
+          code: 'selection_count_invalid',
+          path: `answers.${question.question_order}`,
+        })
+      } else if (question.is_required) {
         issues.push({
           code: 'answer_required',
           path: `answers.${question.question_order}`,
