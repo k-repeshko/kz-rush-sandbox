@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { showToast } from '@kz-rush/site-ui'
 import { useNavigate } from 'react-router-dom'
 import type { PageBreadcrumb } from '../../components/routing/PageBreadcrumbs/index.ts'
@@ -108,12 +108,26 @@ export function useSurveySubmissionPage(
     .map((step) => step.step_order)
     .sort((left, right) => left - right) ?? []
   const restoredActive =
-    initialSubmission !== null &&
-      initialStepOrders.includes(initialSubmission.active_step_order)
-      ? initialSubmission.active_step_order
-      : initialStepOrders[0]
+    (() => {
+      if (initialSubmission === null || initialSurvey === null) {
+        return initialStepOrders[0]
+      }
+      const savedStep = initialStepOrders.includes(initialSubmission.active_step_order)
+        ? initialSubmission.active_step_order
+        : initialStepOrders[0]
+      const firstIncomplete = initialStepOrders.find(
+        (stepOrder) =>
+          validateSubmissionStep(
+            initialSurvey,
+            stepOrder,
+            initialSubmission.answers,
+          ).length > 0,
+      )
+      return firstIncomplete ?? savedStep
+    })()
 
   const [submission, setSubmission] = useState<SurveySubmission | null>(initialSubmission)
+  const submissionRef = useRef<SurveySubmission | null>(initialSubmission)
   const [selectedPlayer, setSelectedPlayer] = useState<User | null>(null)
   const [activeStepOrder, setActiveStepOrder] = useState<number | null>(restoredActive ?? null)
   const [answers, setAnswers] = useState<SurveySubmissionAnswer[]>(
@@ -170,7 +184,7 @@ export function useSurveySubmissionPage(
   }
 
   function ensureSubmission(): SurveySubmission | null {
-    if (submission !== null) return submission
+    if (submissionRef.current !== null) return submissionRef.current
     if (selectedPlayer === null) {
       setPlayerError(true)
       return null
@@ -184,6 +198,7 @@ export function useSurveySubmissionPage(
       setStorageError(storageErrorDescription(result.error))
       return null
     }
+    submissionRef.current = result.data
     setSubmission(result.data)
     return result.data
   }
@@ -209,6 +224,7 @@ export function useSurveySubmissionPage(
       setValidationMessages([])
       return false
     }
+    submissionRef.current = result.data
     setSubmission(result.data)
     setAnswers(result.data.answers.map((answer) => ({
       question_order: answer.question_order,
