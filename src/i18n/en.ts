@@ -134,6 +134,8 @@ export const en = {
       },
       storageError: {
         title: 'Could not save submission',
+        quotaExceeded: 'Browser storage is full. The submission was not saved. Free some browser storage and try again.',
+        writeFailed: 'The submission could not be written to browser storage. No success was recorded — try again.',
       },
       loadError: {
         title: 'Could not load submission',

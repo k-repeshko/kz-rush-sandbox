@@ -54,6 +54,8 @@ export function useSurveySubmissionPage(
     if (error.code === 'storage_unavailable') return t('submissions.wizard.loadError.unavailable')
     if (error.code === 'missing_survey') return t('submissions.wizard.loadError.missingSurvey')
     if (error.code === 'validation_failed') return t('submissions.wizard.loadError.validation')
+    if (error.code === 'quota_exceeded') return t('submissions.wizard.storageError.quotaExceeded')
+    if (error.code === 'write_failed') return t('submissions.wizard.storageError.writeFailed')
     return t('submissions.wizard.loadError.generic')
   }
 
@@ -203,8 +205,12 @@ export function useSurveySubmissionPage(
 
   function persistCurrentStep(complete: boolean): boolean {
     if (survey === null || activeStepOrder === null) return false
-    const record = ensureSubmission()
-    if (record === null) return false
+    if (submissionRef.current === null && selectedPlayer === null) {
+      setPlayerError(true)
+      setValidationMessages([])
+      setStorageError(null)
+      return false
+    }
     const issues = validateSubmissionStep(survey, activeStepOrder, answers)
     if (issues.length > 0) {
       setValidationMessages(issues.map((issue) =>
@@ -212,8 +218,11 @@ export function useSurveySubmissionPage(
           ? t('submissions.wizard.validation.required')
           : t('submissions.wizard.validation.invalidAnswer'),
       ))
+      setStorageError(null)
       return false
     }
+    const record = ensureSubmission()
+    if (record === null) return false
     const result = complete
       ? completeSubmission(record.id, activeStepOrder, answers)
       : saveSubmissionProgress(record.id, activeStepOrder, answers)
