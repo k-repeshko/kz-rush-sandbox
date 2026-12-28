@@ -5,6 +5,7 @@ import { NotFoundPage } from './pages/NotFoundPage/index.ts'
 import { SurveyCreatePage } from './pages/SurveyCreatePage/index.ts'
 import { SurveyEditPage } from './pages/SurveyEditPage/index.ts'
 import { SurveySubmissionsPage } from './pages/SurveySubmissionsPage/index.ts'
+import { SurveySubmissionPage } from './pages/SurveySubmissionPage/index.ts'
 import { SurveysPage } from './pages/SurveysPage/index.ts'
 
 type AppRouteHandle = {
@@ -35,6 +36,16 @@ export const router = createBrowserRouter([
         path: 'surveys/:survey_id/submissions',
         element: <SurveySubmissionsPage />,
         handle: { titleKey: 'submissions.title' } satisfies AppRouteHandle,
+      },
+      {
+        path: 'surveys/:survey_id/submissions/new',
+        element: <SurveySubmissionPage />,
+        handle: { titleKey: 'submissions.wizard.takeTitle' } satisfies AppRouteHandle,
+      },
+      {
+        path: 'surveys/:survey_id/submissions/:submission_id',
+        element: <SurveySubmissionPage />,
+        handle: { titleKey: 'submissions.wizard.continueTitle' } satisfies AppRouteHandle,
       },
       {
         path: '*',

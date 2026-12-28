@@ -127,12 +127,15 @@ function normalizeSteps(
     questions: NormalizableQuestion[]
   }>,
 ): SurveyStep[] {
+  let nextQuestionOrder = 1
   return steps.map((step, stepIndex) => ({
     title: step.title.trim(),
     step_order: stepIndex + 1,
-    questions: step.questions.map((question, questionIndex) =>
-      normalizeQuestion(question, questionIndex + 1),
-    ),
+    questions: step.questions.map((question) => {
+      const normalized = normalizeQuestion(question, nextQuestionOrder)
+      nextQuestionOrder += 1
+      return normalized
+    }),
   }))
 }
 
