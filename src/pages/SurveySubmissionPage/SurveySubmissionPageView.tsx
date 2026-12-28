@@ -35,18 +35,16 @@ export function SurveySubmissionPageView(page: SurveySubmissionPageViewProps) {
   ) {
     const isInvalid = page.state.status === 'invalid-id'
     const isNotFound = page.state.status === 'not-found'
-    const problem =
-      page.state.status === 'error' ? page.state : null
     const title = isInvalid
       ? page.invalidIdTitle
       : isNotFound
         ? page.notFoundTitle
-        : problem?.title ?? page.notFoundTitle
+        : page.loadErrorTitle
     const description = isInvalid
       ? page.invalidIdDescription
       : isNotFound
         ? page.notFoundDescription
-        : problem?.description ?? page.notFoundDescription
+        : page.loadErrorDescription ?? page.notFoundDescription
     return (
       <PageLayout>
         <PageBreadcrumbs items={page.breadcrumbs} />

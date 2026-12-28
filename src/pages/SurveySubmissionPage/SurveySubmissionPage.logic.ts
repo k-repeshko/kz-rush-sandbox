@@ -30,7 +30,7 @@ type LoadState =
   | { status: 'invalid-id' }
   | { status: 'not-found' }
   | { status: 'completed'; survey: Survey; submission: SurveySubmission }
-  | { status: 'error'; title: string; description: string }
+  | { status: 'error'; errorCode: string }
 
 function parsePositiveId(value: string | undefined): number | null {
   if (value === undefined || !/^[1-9]\d*$/.test(value)) return null
@@ -63,8 +63,7 @@ export function useSurveySubmissionPage(
     if (!surveyResult.ok) {
       return {
         status: 'error',
-        title: t('submissions.wizard.loadError.title'),
-        description: storageErrorDescription(surveyResult.error),
+        errorCode: surveyResult.error.code,
       }
     }
     if (surveyResult.data === null) return { status: 'not-found' }
@@ -75,8 +74,7 @@ export function useSurveySubmissionPage(
     if (!submissionResult.ok) {
       return {
         status: 'error',
-        title: t('submissions.wizard.loadError.title'),
-        description: storageErrorDescription(submissionResult.error),
+        errorCode: submissionResult.error.code,
       }
     }
     if (submissionResult.data === null) return { status: 'not-found' }
@@ -308,6 +306,10 @@ export function useSurveySubmissionPage(
     notFoundTitle: t('submissions.notFound.title'),
     notFoundDescription: t('submissions.notFound.description'),
     pageTitle: survey?.survey.title ?? t('submissions.wizard.takeTitle'),
+    loadErrorTitle: t('submissions.wizard.loadError.title'),
+    loadErrorDescription: state.status === 'error'
+      ? storageErrorDescription({ code: state.errorCode })
+      : null,
     completedTitle: t('submissions.wizard.completedTitle'),
     playerLabel: t('submissions.wizard.playerLabel'),
     playerPlaceholder: t('submissions.wizard.playerPlaceholder'),

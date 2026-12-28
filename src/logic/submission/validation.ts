@@ -63,6 +63,28 @@ export function normalizeSubmissionAnswerValue(
   return null
 }
 
+export function isSubmissionAnswerValueEmpty(
+  question: SurveyQuestion,
+  value: SubmissionAnswerValue,
+): boolean {
+  if (isTextQuestionType(question.question_type)) {
+    return typeof value === 'string' && value.trim().length === 0
+  }
+
+  if (question.question_type === 'single_choice') {
+    return value === null || value === ''
+  }
+
+  if (
+    isChoiceQuestionType(question.question_type) ||
+    isEntityQuestionType(question.question_type)
+  ) {
+    return Array.isArray(value) && value.length === 0
+  }
+
+  return false
+}
+
 function findQuestion(survey: Survey, questionOrder: number): SurveyQuestion | null {
   for (const step of survey.survey.steps) {
     const question = step.questions.find(
@@ -88,9 +110,11 @@ export function validateSubmissionAnswer(
   const value = normalizeSubmissionAnswerValue(question, answer.value)
 
   if (isTextQuestionType(question.question_type)) {
-    if (typeof value !== 'string' || value.length === 0) {
+    if (typeof value !== 'string') {
+      issues.push({ code: 'text_answer_invalid', path })
+    } else if (value.length === 0 && question.is_required) {
       issues.push({
-        code: question.is_required ? 'answer_required' : 'text_answer_invalid',
+        code: 'answer_required',
         path,
       })
     }
@@ -98,12 +122,14 @@ export function validateSubmissionAnswer(
   }
 
   if (question.question_type === 'single_choice') {
-    if (value === null) {
-      issues.push({
-        code: question.is_required ? 'answer_required' : 'choice_answer_invalid',
-        path,
-      })
-    } else if (!question.options.some((option) => option.option_order === value)) {
+    if (isSubmissionAnswerValueEmpty(question, answer.value)) {
+      if (question.is_required) {
+        issues.push({ code: 'answer_required', path })
+      }
+    } else if (
+      typeof value !== 'number' ||
+      !question.options.some((option) => option.option_order === value)
+    ) {
       issues.push({ code: 'choice_option_invalid', path })
     }
     return issues
@@ -119,8 +145,8 @@ export function validateSubmissionAnswer(
     }
     const count = value.length
     if (
-      (question.is_required && count < 1) ||
-      count < question.min_selections ||
+      (count === 0 && question.is_required) ||
+      (count > 0 && count < question.min_selections) ||
       (question.max_selections !== null && count > question.max_selections)
     ) {
       issues.push({ code: 'selection_count_invalid', path })
@@ -136,12 +162,10 @@ export function validateSubmissionAnswer(
     if (value.some((item) => !isPositiveInteger(item))) {
       issues.push({ code: 'entity_id_invalid', path })
     }
-    if (value.length === 0 && question.is_required) {
-      issues.push({ code: 'answer_required', path })
-    }
     const count = value.length
     if (
-      count < question.min_selections ||
+      (count === 0 && question.is_required) ||
+      (count > 0 && count < question.min_selections) ||
       (question.max_selections !== null && count > question.max_selections)
     ) {
       issues.push({ code: 'selection_count_invalid', path })

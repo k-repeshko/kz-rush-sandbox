@@ -1,6 +1,9 @@
 import type { Survey } from '../survey/index.ts'
 import type { SubmissionAnswerValue, SurveySubmissionAnswer } from './types.ts'
-import { normalizeSubmissionAnswerValue } from './validation.ts'
+import {
+  isSubmissionAnswerValueEmpty,
+  normalizeSubmissionAnswerValue,
+} from './validation.ts'
 
 export function normalizeSubmissionAnswers(
   survey: Survey,
@@ -23,6 +26,12 @@ export function normalizeSubmissionAnswers(
     if (question === undefined) return []
     const value: SubmissionAnswerValue =
       normalizeSubmissionAnswerValue(question, byOrder.get(questionOrder) as SubmissionAnswerValue)
+    if (
+      !question.is_required &&
+      isSubmissionAnswerValueEmpty(question, value)
+    ) {
+      return []
+    }
     return [{ question_order: questionOrder, value }]
   })
 }

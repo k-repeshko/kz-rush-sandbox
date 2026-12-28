@@ -10,6 +10,7 @@ export { normalizeSubmissionAnswers } from './logic.ts'
 export {
   SUBMISSION_VALIDATION_CODES,
   getStepQuestions,
+  isSubmissionAnswerValueEmpty,
   normalizeSubmissionAnswerValue,
   validateSubmissionAnswer,
   validateSubmissionAnswers,
