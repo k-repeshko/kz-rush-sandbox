@@ -229,7 +229,7 @@ export function useSurveySubmissionPage(
     if (issue.code === 'answer_required') {
       if (
         question !== undefined &&
-        (isChoiceQuestionType(question.question_type) || isEntityQuestionType(question.question_type)) &&
+        (question.question_type === 'multiple_choice' || isEntityQuestionType(question.question_type)) &&
         question.min_selections > 0
       ) {
         return selectionCountMessage(question)
