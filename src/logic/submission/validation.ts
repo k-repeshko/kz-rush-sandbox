@@ -146,7 +146,7 @@ export function validateSubmissionAnswer(
     const count = value.length
     if (
       (count === 0 && question.is_required) ||
-      (count > 0 && count < question.min_selections) ||
+      (question.min_selections > 0 && count < question.min_selections) ||
       (question.max_selections !== null && count > question.max_selections)
     ) {
       issues.push({ code: 'selection_count_invalid', path })
@@ -165,7 +165,7 @@ export function validateSubmissionAnswer(
     const count = value.length
     if (
       (count === 0 && question.is_required) ||
-      (count > 0 && count < question.min_selections) ||
+      (question.min_selections > 0 && count < question.min_selections) ||
       (question.max_selections !== null && count > question.max_selections)
     ) {
       issues.push({ code: 'selection_count_invalid', path })
