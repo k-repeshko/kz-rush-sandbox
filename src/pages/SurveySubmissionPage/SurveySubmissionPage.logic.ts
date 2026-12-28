@@ -48,11 +48,17 @@ type QuestionValidationMessageByOrder = Record<number, string>
 function getCompletedStepOrders(
   survey: Survey | null,
   answers: SurveySubmissionAnswer[],
+  activeStepOrder: number | null,
 ): number[] {
   if (survey === null) return []
 
   return survey.survey.steps
-    .filter((step) => validateSubmissionStep(survey, step.step_order, answers).length === 0)
+    .filter(
+      (step) =>
+        activeStepOrder !== null &&
+        step.step_order <= activeStepOrder &&
+        validateSubmissionStep(survey, step.step_order, answers).length === 0,
+    )
     .map((step) => step.step_order)
 }
 
@@ -140,7 +146,9 @@ export function useSurveySubmissionPage(
       const savedStep = initialStepOrders.includes(initialSubmission.active_step_order)
         ? initialSubmission.active_step_order
         : initialStepOrders[0]
-      const firstIncomplete = initialStepOrders.find(
+      if (savedStep === undefined) return undefined
+      const savedIndex = initialStepOrders.indexOf(savedStep)
+      const firstIncomplete = initialStepOrders.slice(0, savedIndex + 1).find(
         (stepOrder) =>
           validateSubmissionStep(
             initialSurvey,
@@ -148,7 +156,8 @@ export function useSurveySubmissionPage(
             initialSubmission.answers,
           ).length > 0,
       )
-      return firstIncomplete ?? savedStep
+      if (firstIncomplete !== undefined) return firstIncomplete
+      return initialStepOrders[savedIndex + 1] ?? savedStep
     })()
 
   const [submission, setSubmission] = useState<SurveySubmission | null>(initialSubmission)
@@ -163,11 +172,14 @@ export function useSurveySubmissionPage(
   const [completedStepOrders, setCompletedStepOrders] = useState<number[]>(
     initialSubmission === null
       ? []
-      : getCompletedStepOrders(initialSurvey, initialSubmission.answers),
+      : getCompletedStepOrders(
+          initialSurvey,
+          initialSubmission.answers,
+          initialSubmission.active_step_order,
+        ),
   )
-  const [validationMessages, setValidationMessages] = useState<string[]>([])
-  const [questionValidationMessages, setQuestionValidationMessages] =
-    useState<QuestionValidationMessageByOrder>({})
+  const [validationIssues, setValidationIssues] =
+    useState<SubmissionValidationIssue[]>([])
   const [storageError, setStorageError] = useState<string | null>(null)
 
   const survey = initialSurvey
@@ -202,8 +214,7 @@ export function useSurveySubmissionPage(
       return next.sort((left, right) => left.question_order - right.question_order)
     })
     guard.handleDirtyChange(true)
-    setValidationMessages([])
-    setQuestionValidationMessages({})
+    setValidationIssues([])
     setStorageError(null)
   }
 
@@ -260,6 +271,16 @@ export function useSurveySubmissionPage(
     return messages
   }
 
+  const questionValidationMessages =
+    getQuestionValidationMessages(activeStep, validationIssues)
+  const questionMessages = Object.values(questionValidationMessages)
+  const validationMessages =
+    validationIssues.length === 0
+      ? []
+      : questionMessages.length > 0
+        ? questionMessages
+        : [t('submissions.wizard.validation.invalidAnswer')]
+
   function ensureSubmission(): SurveySubmission | null {
     if (submissionRef.current !== null) return submissionRef.current
     if (survey === null) return null
@@ -299,12 +320,7 @@ export function useSurveySubmissionPage(
     if (survey === null || activeStepOrder === null) return false
     const issues = validateSubmissionStep(survey, activeStepOrder, answers)
     if (issues.length > 0) {
-      const byQuestion = getQuestionValidationMessages(activeStep, issues)
-      const stepMessages = Object.values(byQuestion)
-      setQuestionValidationMessages(byQuestion)
-      setValidationMessages(
-        stepMessages.length > 0 ? stepMessages : [t('submissions.wizard.validation.invalidAnswer')],
-      )
+      setValidationIssues(issues)
       setStorageError(null)
       return false
     }
@@ -316,8 +332,7 @@ export function useSurveySubmissionPage(
       : saveSubmissionProgress(record.id, activeStepOrder, persistedAnswers)
     if (!result.ok) {
       setStorageError(storageErrorDescription(result.error))
-      setValidationMessages([])
-      setQuestionValidationMessages({})
+      setValidationIssues([])
       return false
     }
     submissionRef.current = result.data
@@ -327,8 +342,7 @@ export function useSurveySubmissionPage(
       value: Array.isArray(answer.value) ? [...answer.value] : answer.value,
     })))
     guard.allowNavigation()
-    setValidationMessages([])
-    setQuestionValidationMessages({})
+    setValidationIssues([])
     setCompletedStepOrders((current) =>
       current.includes(activeStepOrder) ? current : [...current, activeStepOrder],
     )

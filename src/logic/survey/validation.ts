@@ -78,7 +78,8 @@ function validateSelectableQuestion(
 
   const minValid = isInteger(question.min_selections) && question.min_selections >= 0
   const maxValue = question.max_selections
-  const maxValid = isInteger(maxValue) && maxValue >= 0
+  const maxValid =
+    maxValue === null || (isInteger(maxValue) && maxValue >= 0)
 
   if (!minValid) {
     issues.push({ code: 'min_selections_invalid', path: `${questionPath}.min_selections` })
@@ -87,12 +88,18 @@ function validateSelectableQuestion(
     issues.push({ code: 'max_selections_invalid', path: `${questionPath}.max_selections` })
   }
 
-  if (minValid && maxValid && question.min_selections > (maxValue as number)) {
+  if (
+    minValid &&
+    maxValue !== null &&
+    maxValid &&
+    question.min_selections > maxValue
+  ) {
     issues.push({ code: 'selection_range_invalid', path: `${questionPath}.max_selections` })
   }
   if (
+    maxValue !== null &&
     maxValid &&
-    (maxValue as number) > optionCount &&
+    maxValue > optionCount &&
     (!isEntityQuestion || optionCount > 0)
   ) {
     issues.push({
