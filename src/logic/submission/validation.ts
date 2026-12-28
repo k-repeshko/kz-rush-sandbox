@@ -219,7 +219,7 @@ export function validateSubmissionStep(
     const answer = answers.find((item) => item.question_order === question.question_order)
     if (answer === undefined) {
       if (
-        (isChoiceQuestionType(question.question_type) ||
+        (question.question_type === 'multiple_choice' ||
           isEntityQuestionType(question.question_type)) &&
         (question.is_required || question.min_selections > 0)
       ) {
