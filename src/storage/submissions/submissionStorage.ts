@@ -13,7 +13,6 @@ import type {
 } from '../../logic/submission/index.ts'
 import {
   parseStoredSurveyCollection,
-  isChoiceQuestionType,
   isEntityQuestionType,
 } from '../../logic/survey/index.ts'
 import type { Survey } from '../../logic/survey/index.ts'
@@ -111,7 +110,7 @@ function validateStoredSubmission(
         )
         if (answer === undefined) {
           if (
-            (isChoiceQuestionType(question.question_type) ||
+            (question.question_type === 'multiple_choice' ||
               isEntityQuestionType(question.question_type)) &&
             (question.is_required || question.min_selections > 0)
           ) {
@@ -350,13 +349,13 @@ export function completeSubmission(
       if (
         !answerOrders.has(question.question_order) &&
         (question.is_required ||
-          ((isChoiceQuestionType(question.question_type) ||
+          ((question.question_type === 'multiple_choice' ||
             isEntityQuestionType(question.question_type)) &&
             question.min_selections > 0))
       ) {
         issues.push({
           code:
-            (isChoiceQuestionType(question.question_type) ||
+            (question.question_type === 'multiple_choice' ||
               isEntityQuestionType(question.question_type)) &&
             question.min_selections > 0
               ? 'selection_count_invalid'
