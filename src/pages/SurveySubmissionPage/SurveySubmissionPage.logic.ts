@@ -75,6 +75,34 @@ function getRandomFixturePlayer() {
   return USERS[index] ?? null
 }
 
+type SubmissionPlayer = {
+  id: number
+  label: string
+}
+
+function isValidFixturePlayerId(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+}
+
+function getUsablePlayerLabel(value: unknown): string | null {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null
+}
+
+function getSubmissionPlayerFromFixture(): SubmissionPlayer | null {
+  const player = getRandomFixturePlayer()
+  if (player === null || typeof player !== 'object') return null
+  if (!isValidFixturePlayerId(player.id)) return null
+
+  const fallbackLabel =
+    getUsablePlayerLabel(player.renderable_name) ??
+    getUsablePlayerLabel(player.name)
+  if (fallbackLabel === null) return null
+
+  const label = getUsablePlayerLabel(getUserLabel(player)) ?? fallbackLabel
+
+  return { id: player.id, label }
+}
+
 export function useSurveySubmissionPage(
   surveyIdParam: string | undefined,
   submissionIdParam: string | undefined,
@@ -290,14 +318,14 @@ export function useSurveySubmissionPage(
   function ensureSubmission(): SurveySubmission | null {
     if (submissionRef.current !== null) return submissionRef.current
     if (survey === null) return null
-    const player = getRandomFixturePlayer()
+    const player = getSubmissionPlayerFromFixture()
     if (player === null) {
       setStorageError(t('submissions.wizard.storageError.noFixturePlayers'))
       return null
     }
     const result = createSubmission(survey.id, {
       id: player.id,
-      name: getUserLabel(player),
+      name: player.label,
     })
     if (!result.ok) {
       setStorageError(storageErrorDescription(result.error))
