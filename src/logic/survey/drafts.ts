@@ -1,5 +1,6 @@
-import { isTextQuestionType } from './types.ts'
+import { isEntityQuestionType, isTextQuestionType } from './types.ts'
 import type {
+  EntityAnswerMode,
   QuestionType,
   SurveyDraft,
   SurveyDraftOption,
@@ -46,6 +47,7 @@ export function toSurveyFormDraft(draft: SurveyDraft): SurveyDraft {
       ...step,
       questions: step.questions.map((question) => ({
         ...question,
+        entity_answer_mode: question.entity_answer_mode,
         settings: question.settings === null ? null : { ...question.settings },
         options: question.options.map((option) => ({ ...option })),
       })),
@@ -89,6 +91,7 @@ export function createDefaultQuestion(
     key: createDraftKey(),
     question_text: '',
     question_type: questionType,
+    entity_answer_mode: isEntityQuestionType(questionType) ? 'fixed' : null,
     is_required: false,
     min_selections: isSingleChoice ? 1 : 0,
     max_selections: maxSelections,
@@ -136,10 +139,30 @@ export function withQuestionType(
   return {
     ...question,
     question_type: questionType,
+    entity_answer_mode: isEntityQuestionType(questionType) ? 'fixed' : null,
     min_selections: defaults.min_selections,
     max_selections: defaults.max_selections,
     settings: defaults.settings,
     options: defaults.options,
+  }
+}
+
+export function withEntityAnswerMode(
+  question: SurveyDraftQuestion,
+  mode: Exclude<EntityAnswerMode, null>,
+): SurveyDraftQuestion {
+  if (!isEntityQuestionType(question.question_type)) {
+    return { ...question, entity_answer_mode: null }
+  }
+
+  if (mode === 'search') {
+    return { ...question, entity_answer_mode: 'search', options: [] }
+  }
+
+  return {
+    ...question,
+    entity_answer_mode: 'fixed',
+    options: [createEmptyEntityOption()],
   }
 }
 

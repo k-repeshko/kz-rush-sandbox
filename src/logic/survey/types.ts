@@ -16,6 +16,7 @@ export type QuestionType = (typeof QUESTION_TYPES)[number]
 export type ChoiceQuestionType = 'single_choice' | 'multiple_choice'
 export type EntityQuestionType = 'entity_player' | 'entity_map'
 export type TextQuestionType = 'text_short' | 'text_long'
+export type EntityAnswerMode = 'fixed' | 'search' | null
 
 export type SurveyQuestionSettings = {
   placeholder?: string
@@ -78,6 +79,7 @@ export type SurveyDraftQuestion = {
   key: string
   question_text: string
   question_type: QuestionType
+  entity_answer_mode: EntityAnswerMode
   is_required: boolean
   min_selections: number
   max_selections: number | null

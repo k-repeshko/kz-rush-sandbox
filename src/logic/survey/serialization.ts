@@ -3,6 +3,7 @@ import {
   isTextQuestionType,
 } from './types.ts'
 import type {
+  EntityAnswerMode,
   QuestionType,
   Survey,
   SurveyContent,
@@ -21,6 +22,7 @@ type NormalizableOption = {
 type NormalizableQuestion = {
   question_text: string
   question_type: QuestionType
+  entity_answer_mode?: EntityAnswerMode
   is_required: boolean
   min_selections: number
   max_selections: number | null
@@ -82,12 +84,17 @@ function normalizeQuestion(
   }
 
   if (isEntityQuestionType(questionType)) {
+    const options =
+      question.entity_answer_mode === 'search'
+        ? []
+        : question.options
+
     return {
       ...base,
       min_selections: question.min_selections,
       max_selections: question.max_selections,
       settings: null,
-      options: question.options.map((option, optionIndex) => ({
+      options: options.map((option, optionIndex) => ({
         label: null,
         entity_id: option.entity_id,
         option_order: optionIndex + 1,
@@ -165,6 +172,7 @@ export function normalizeSurveyDraft(draft: SurveyDraft): SurveyContent {
       questions: step.questions.map((question) => ({
         question_text: question.question_text,
         question_type: question.question_type,
+        entity_answer_mode: question.entity_answer_mode,
         is_required: question.is_required,
         min_selections: question.min_selections,
         max_selections: question.max_selections,
@@ -213,6 +221,11 @@ export function surveyToDraft(survey: Survey): SurveyDraft {
         key: createDraftKey(),
         question_text: question.question_text,
         question_type: question.question_type,
+        entity_answer_mode: isEntityQuestionType(question.question_type)
+          ? question.options.length > 0
+            ? 'fixed'
+            : 'search'
+          : null,
         is_required: question.is_required,
         min_selections: question.min_selections,
         max_selections: question.max_selections,

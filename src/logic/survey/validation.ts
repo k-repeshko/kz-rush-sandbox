@@ -70,8 +70,9 @@ function validateSelectableQuestion(
   issues: SurveyValidationIssue[],
 ): void {
   const optionCount = question.options.length
+  const isEntityQuestion = isEntityQuestionType(question.question_type)
 
-  if (optionCount === 0) {
+  if (optionCount === 0 && !isEntityQuestion) {
     issues.push({ code: 'options_required', path: `${questionPath}.options` })
   }
 
@@ -89,7 +90,11 @@ function validateSelectableQuestion(
   if (minValid && maxValid && question.min_selections > (maxValue as number)) {
     issues.push({ code: 'selection_range_invalid', path: `${questionPath}.max_selections` })
   }
-  if (maxValid && (maxValue as number) > optionCount) {
+  if (
+    maxValid &&
+    (maxValue as number) > optionCount &&
+    (!isEntityQuestion || optionCount > 0)
+  ) {
     issues.push({
       code: 'max_selections_exceeds_options',
       path: `${questionPath}.max_selections`,
@@ -211,5 +216,22 @@ export function validateSurveyContent(content: SurveyContent): SurveyValidationI
  * cannot cause a stale validation error.
  */
 export function validateSurveyDraft(draft: SurveyDraft): SurveyValidationIssue[] {
-  return validateSurveyContent(normalizeSurveyDraft(draft))
+  const issues = validateSurveyContent(normalizeSurveyDraft(draft))
+
+  draft.steps.forEach((step, stepIndex) => {
+    step.questions.forEach((question, questionIndex) => {
+      if (
+        isEntityQuestionType(question.question_type) &&
+        question.entity_answer_mode === 'fixed' &&
+        question.options.length === 0
+      ) {
+        const path = `steps[${stepIndex}].questions[${questionIndex}].options`
+        if (!issues.some((issue) => issue.code === 'options_required' && issue.path === path)) {
+          issues.push({ code: 'options_required', path })
+        }
+      }
+    })
+  })
+
+  return issues
 }

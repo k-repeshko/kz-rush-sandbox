@@ -9,6 +9,7 @@ export {
 } from './types.ts'
 export type {
   ChoiceQuestionType,
+  EntityAnswerMode,
   EntityQuestionType,
   QuestionType,
   Survey,
@@ -49,6 +50,7 @@ export {
   moveItem,
   toLocalDateTimeInput,
   toSurveyFormDraft,
+  withEntityAnswerMode,
   withQuestionType,
 } from './drafts.ts'
 export type { MoveDirection } from './drafts.ts'
