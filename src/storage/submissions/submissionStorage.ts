@@ -356,8 +356,7 @@ export function completeSubmission(
         issues.push({
           code:
             (question.question_type === 'multiple_choice' ||
-              isEntityQuestionType(question.question_type)) &&
-            question.min_selections > 0
+              isEntityQuestionType(question.question_type))
               ? 'selection_count_invalid'
               : 'answer_required',
           path: `answers.${question.question_order}`,
