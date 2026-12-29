@@ -3,18 +3,14 @@ import {
   Badge,
   Button,
   ConfirmDialog,
-  DataTable,
-  DataTableColumnVisibility,
-  DataTableToolbar,
   FormattedDateTime,
   Input,
-  PageHeader,
-  Pagination,
   Result,
   Select,
 } from '@kz-rush/site-ui'
 import type { DataTableColumn } from '@kz-rush/site-ui'
 import './SurveySubmissionsPage.scss'
+import { DataPage } from '../../../components/data/DataPage/index.ts'
 import { PageLayout } from '../../../components/layout/PageLayout/index.ts'
 import { PageBreadcrumbs } from '../../../components/routing/PageBreadcrumbs/index.ts'
 import { RouteButtonLink } from '../../../components/routing/RouteButtonLink/index.ts'
@@ -125,14 +121,14 @@ export function SurveySubmissionsPageView(page: SurveySubmissionsPageViewProps) 
   }
 
   return (
-    <PageLayout>
-      <PageHeader
-        title={page.surveyTitle || page.pageTitle}
-        description={page.pageDescription}
-        breadcrumbs={<PageBreadcrumbs items={page.breadcrumbs} />}
-      />
-      <DataTableToolbar
-        start={
+    <DataPage
+      header={{
+        title: page.surveyTitle || page.pageTitle,
+        description: page.pageDescription,
+        breadcrumbs: <PageBreadcrumbs items={page.breadcrumbs} />,
+      }}
+      toolbar={{
+        start: (
           <>
             <div className="survey-submissions-page__player-filter">
               <Input
@@ -159,15 +155,9 @@ export function SurveySubmissionsPageView(page: SurveySubmissionsPageViewProps) 
               </Select>
             </div>
           </>
-        }
-        end={
+        ),
+        end: (
           <ActionGroup wrap>
-            <DataTableColumnVisibility
-              columns={columns}
-              visibleColumns={page.visibleColumns}
-              onVisibilityChange={page.handleColumnVisibilityChange}
-              label={page.columnVisibilityLabel}
-            />
             {page.surveyId !== null ? (
               <span className="survey-submissions-page__take-survey-action">
                 <RouteButtonLink
@@ -180,33 +170,37 @@ export function SurveySubmissionsPageView(page: SurveySubmissionsPageViewProps) 
               </span>
             ) : null}
           </ActionGroup>
-        }
-      />
-      <DataTable
-        columns={columns}
-        data={page.rows}
-        getRowKey={(row) => row.id}
-        sorting={page.sorting}
-        onSortChange={page.handleSortChange}
-        columnVisibility={{ visibleColumns: page.visibleColumns }}
-        emptyTitle={page.isFilteredEmpty ? page.filteredEmptyTitle : page.emptyTitle}
-        emptyDescription={
-          page.isFilteredEmpty
-            ? page.filteredEmptyDescription
-            : page.emptyDescription
-        }
-      />
-      {page.pageCount > 1 && (
-        <Pagination
-          page={page.currentPage}
-          pageCount={page.pageCount}
-          onPageChange={page.handlePageChange}
-          previousLabel={page.paginationPreviousLabel}
-          nextLabel={page.paginationNextLabel}
-          aria-label={page.paginationLabel}
-          className="survey-submissions-page__pagination"
-        />
-      )}
-    </PageLayout>
+        ),
+      }}
+      columns={columns}
+      rows={page.rows}
+      getRowKey={(row) => row.id}
+      sorting={{ value: page.sorting, onChange: page.handleSortChange }}
+      columnVisibility={{
+        columns,
+        visibleColumns: page.visibleColumns,
+        onVisibilityChange: page.handleColumnVisibilityChange,
+        label: page.columnVisibilityLabel,
+      }}
+      emptyState={{
+        title: page.isFilteredEmpty ? page.filteredEmptyTitle : page.emptyTitle,
+        description: page.isFilteredEmpty
+          ? page.filteredEmptyDescription
+          : page.emptyDescription,
+      }}
+      pagination={
+        page.pageCount > 1
+          ? {
+              page: page.currentPage,
+              pageCount: page.pageCount,
+              onPageChange: page.handlePageChange,
+              previousLabel: page.paginationPreviousLabel,
+              nextLabel: page.paginationNextLabel,
+              ariaLabel: page.paginationLabel,
+              className: 'survey-submissions-page__pagination',
+            }
+          : undefined
+      }
+    />
   )
 }

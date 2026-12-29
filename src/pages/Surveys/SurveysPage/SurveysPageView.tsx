@@ -3,19 +3,14 @@ import {
   Badge,
   Button,
   ConfirmDialog,
-  DataTable,
   DataTableColumnVisibility,
-  DataTableToolbar,
   FormattedDateTime,
   Input,
-  PageHeader,
-  Pagination,
-  Result,
   Select,
 } from '@kz-rush/site-ui'
 import type { DataTableColumn } from '@kz-rush/site-ui'
 import './SurveysPage.scss'
-import { PageLayout } from '../../../components/layout/PageLayout/index.ts'
+import { DataPage } from '../../../components/data/DataPage/index.ts'
 import { PageBreadcrumbs } from '../../../components/routing/PageBreadcrumbs/index.ts'
 import { RouteButtonLink } from '../../../components/routing/RouteButtonLink/index.ts'
 import { RouteLink } from '../../../components/routing/RouteLink/index.ts'
@@ -98,99 +93,100 @@ export function SurveysPageView(page: SurveysPageViewProps) {
   ]
 
   return (
-    <PageLayout>
-      <PageHeader
-        title={page.pageTitle}
-        description={page.pageDescription}
-        breadcrumbs={<PageBreadcrumbs items={page.breadcrumbs} />}
-      />
-
-      {page.status === 'error' ? (
-        <Result
-          status="error"
-          title={page.errorTitle}
-          description={page.errorDescription}
-          actions={
-            <Button type="button" onClick={page.reload}>
-              {page.retryLabel}
+    <DataPage
+      header={{
+        title: page.pageTitle,
+        description: page.pageDescription,
+        breadcrumbs: <PageBreadcrumbs items={page.breadcrumbs} />,
+      }}
+      toolbar={{
+        start: (
+          <>
+            <div className="surveys-page__search-control">
+              <Input
+                type="search"
+                value={page.searchQuery}
+                onChange={(event) => page.handleSearchChange(event.currentTarget.value)}
+                placeholder={page.searchPlaceholder}
+                aria-label={page.searchLabel}
+              />
+            </div>
+            <div className="surveys-page__type-filter">
+              <Select
+                value={page.typeFilter}
+                aria-label={page.typeFilterLabel}
+                onChange={(event) =>
+                  page.handleTypeFilterChange(event.currentTarget.value)
+                }
+              >
+                <option value="">{page.allTypesLabel}</option>
+                <option value="poll">{page.pollTypeLabel}</option>
+                <option value="vote">{page.voteTypeLabel}</option>
+              </Select>
+            </div>
+          </>
+        ),
+        end: (
+          <>
+            <Button type="button" variant="outline" onClick={page.handleGenerate}>
+              {page.generateLabel}
             </Button>
-          }
-        />
-      ) : (
-        <>
-          <DataTableToolbar
-            start={
-              <>
-                <div className="surveys-page__search-control">
-                  <Input
-                    type="search"
-                    value={page.searchQuery}
-                    onChange={(event) =>
-                      page.handleSearchChange(event.currentTarget.value)
-                    }
-                    placeholder={page.searchPlaceholder}
-                    aria-label={page.searchLabel}
-                  />
-                </div>
-                <div className="surveys-page__type-filter">
-                  <Select
-                    value={page.typeFilter}
-                    aria-label={page.typeFilterLabel}
-                    onChange={(event) =>
-                      page.handleTypeFilterChange(event.currentTarget.value)
-                    }
-                  >
-                    <option value="">{page.allTypesLabel}</option>
-                    <option value="poll">{page.pollTypeLabel}</option>
-                    <option value="vote">{page.voteTypeLabel}</option>
-                  </Select>
-                </div>
-              </>
-            }
-            end={
-              <>
-                <Button type="button" variant="outline" onClick={page.handleGenerate}>
-                  {page.generateLabel}
-                </Button>
-                <DataTableColumnVisibility
-                  columns={columns}
-                  visibleColumns={page.visibleColumns}
-                  onVisibilityChange={page.handleColumnVisibilityChange}
-                  label={page.columnVisibilityLabel}
-                />
-                <div className="surveys-page__create-action">
-                  <RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>
-                </div>
-              </>
-            }
-          />
-          <DataTable
-            columns={columns}
-            data={page.rows}
-            getRowKey={(row) => row.id}
-            sorting={page.sorting}
-            onSortChange={page.handleSortChange}
-            columnVisibility={{ visibleColumns: page.visibleColumns }}
-            emptyTitle={page.isFilteredEmpty ? page.filteredEmptyTitle : page.emptyTitle}
-            emptyDescription={
-              page.isFilteredEmpty
-                ? page.filteredEmptyDescription
-                : page.emptyDescription
-            }
-          />
-          {page.pageCount > 1 && (
-            <Pagination
-              page={page.currentPage}
-              pageCount={page.pageCount}
-              onPageChange={page.handlePageChange}
-              previousLabel={page.paginationPreviousLabel}
-              nextLabel={page.paginationNextLabel}
-              aria-label={page.paginationLabel}
-              className="surveys-page__pagination"
+            <DataTableColumnVisibility
+              columns={columns}
+              visibleColumns={page.visibleColumns}
+              onVisibilityChange={page.handleColumnVisibilityChange}
+              label={page.columnVisibilityLabel}
             />
-          )}
-        </>
-      )}
-    </PageLayout>
+            <div className="surveys-page__create-action">
+              <RouteButtonLink to="/surveys/new">{page.createLabel}</RouteButtonLink>
+            </div>
+          </>
+        ),
+      }}
+      columns={columns}
+      rows={page.rows}
+      getRowKey={(row) => row.id}
+      sorting={{ value: page.sorting, onChange: page.handleSortChange }}
+      columnVisibility={{
+        columns,
+        visibleColumns: page.visibleColumns,
+        onVisibilityChange: page.handleColumnVisibilityChange,
+        label: page.columnVisibilityLabel,
+        renderInToolbar: false,
+      }}
+      emptyState={{
+        title: page.isFilteredEmpty ? page.filteredEmptyTitle : page.emptyTitle,
+        description: page.isFilteredEmpty
+          ? page.filteredEmptyDescription
+          : page.emptyDescription,
+      }}
+      pagination={
+        page.pageCount > 1
+          ? {
+              page: page.currentPage,
+              pageCount: page.pageCount,
+              onPageChange: page.handlePageChange,
+              previousLabel: page.paginationPreviousLabel,
+              nextLabel: page.paginationNextLabel,
+              ariaLabel: page.paginationLabel,
+              className: 'surveys-page__pagination',
+            }
+          : undefined
+      }
+      result={
+        page.status === 'error'
+          ? {
+              status: 'error',
+              title: page.errorTitle,
+              description: page.errorDescription,
+              actions: (
+                <Button type="button" onClick={page.reload}>
+                  {page.retryLabel}
+                </Button>
+              ),
+            }
+          : null
+      }
+    />
   )
 }
