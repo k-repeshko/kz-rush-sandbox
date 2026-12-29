@@ -509,7 +509,7 @@ function cmdFinish() {
   const archived = findArchivedFeature(run.feature.number)
   if (active || !archived) {
     die(
-      `feature #${run.feature.number} must be archived by developing-features before finishing (active: ${
+      `feature #${run.feature.number} must be archived by the delivering-features-locally Finish gate before finishing (active: ${
         Boolean(active)
       }, archived: ${Boolean(archived)})`,
     )
