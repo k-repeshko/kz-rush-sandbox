@@ -25,9 +25,6 @@ dist-ssr
 *.sw?
 
 features
-.agents/*
-!.agents/skills/
-!.agents/skills/**
 AGENTS.md
 *.code-workspace
 ideas.md

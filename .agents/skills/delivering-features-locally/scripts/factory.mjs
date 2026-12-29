@@ -55,8 +55,9 @@ const LOCK_FILE = join(STATE_DIR, 'lock.json')
 const PAUSED_FILE = join(STATE_DIR, 'paused.json')
 const RUNS_DIR = join(STATE_DIR, 'runs')
 const LATEST_REPORT_FILE = join(STATE_DIR, 'latest-report.md')
-const FEATURES_DIR = join(ROOT, 'features')
-const ARCHIVE_DIR = join(FEATURES_DIR, 'archive')
+const DEVOPS_DIR = join(ROOT, 'features')
+const BACKLOG_DIR = join(DEVOPS_DIR, 'backlog')
+const ARCHIVE_DIR = join(DEVOPS_DIR, 'archive')
 
 const COMMAND = process.argv[2] ?? 'help'
 const ARGS = process.argv.slice(3)
@@ -146,6 +147,15 @@ function ensureLayout() {
     mkdirSync(dirname(STATE_DIR), { recursive: true })
     renameSync(LEGACY_STATE_DIR, STATE_DIR)
   }
+  mkdirSync(BACKLOG_DIR, { recursive: true })
+  if (existsSync(DEVOPS_DIR)) {
+    for (const entry of readdirSync(DEVOPS_DIR, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue
+      const feature = parseFeatureName(entry.name)
+      if (!feature) continue
+      renameSync(join(DEVOPS_DIR, entry.name), join(BACKLOG_DIR, entry.name))
+    }
+  }
   mkdirSync(RUNS_DIR, { recursive: true })
   if (!existsSync(QUEUE_FILE)) writeJson(QUEUE_FILE, { version: 1, items: [] })
 }
@@ -177,7 +187,7 @@ function featureFolders(parent) {
 }
 
 function findActiveFeature(number) {
-  return featureFolders(FEATURES_DIR).find((feature) => feature.number === number) ?? null
+  return featureFolders(BACKLOG_DIR).find((feature) => feature.number === number) ?? null
 }
 
 function findArchivedFeature(number) {
@@ -640,7 +650,7 @@ Usage:
 
 Queue and inspect:
   status                       Show queue, lock, pause, branch, and recent runs
-  enqueue <feature-number>     Queue an existing active features/#N .../request.md
+  enqueue <feature-number>     Queue an existing active features/backlog/#N .../request.md
 
 Agent lifecycle:
   take                         Claim the next item and create its factory branch

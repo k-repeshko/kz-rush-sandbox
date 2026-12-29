@@ -7,7 +7,7 @@
     ],
     "query": "Add a task to feature #20 component-css-encapsulation: 'Check focus outlines in both themes and confirm keyboard navigation still works.' Don't implement it.",
     "files": [
-      "features/#20 component-css-encapsulation/request.md"
+      "features/archive/#20 component-css-encapsulation/request.md"
     ],
     "expected_behavior": [
       "Uses feature #20, reads its feature.md and plan.md when present, and calculates the next number only from its tasks folder, starting at #1 when empty.",
@@ -23,7 +23,7 @@
     ],
     "query": "Add a task to feature #2 prefer-types-over-interface to audit component prop types. Its tasks folder already contains #2 and #7.",
     "files": [
-      "features/#2 prefer-types-over-interface/request.md"
+      "features/archive/#2 prefer-types-over-interface/request.md"
     ],
     "expected_behavior": [
       "Allocates task #8 from the largest existing number in that feature's tasks folder, not from the file count or a gap.",
@@ -39,7 +39,7 @@
     ],
     "query": "Record a task for feature #18.",
     "files": [
-      "features/#18 move-utils-to-logic/request.md"
+      "features/archive/#18 move-utils-to-logic/request.md"
     ],
     "expected_behavior": [
       "Asks what the task should do instead of inventing requirements or choosing a title from the feature name.",

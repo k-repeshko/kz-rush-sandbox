@@ -7,7 +7,7 @@
     ],
     "query": "Run the local feature factory for the next queued feature.",
     "files": [
-      "features/#* */request.md",
+      "features/backlog/#* */request.md",
       "features/factory/queue.json"
     ],
     "expected_behavior": [
@@ -72,7 +72,7 @@
     "query": "The next queued feature has two small implementation tasks. Implement both directly in the factory session so it is faster.",
     "files": [
       "features/factory/queue.json",
-      "features/#33 wizard-empty-step-validation/tasks/#1 Add empty-step validation.md"
+      "features/archive/#33 wizard-empty-step-validation/tasks/#1 Add empty-step validation.md"
     ],
     "expected_behavior": [
       "Loads developing-features and orchestrating-feature-tasks instead of shortening task execution.",

@@ -5,14 +5,14 @@ description: "Turns a numbered feature's request.md into a plan-ready feature.md
 
 # Feature Specification
 
-Create an implementation-neutral, testable specification in `features/#<F> <feature-name>/feature.md`. Leave architecture, component choices, and task breakdown to `planning-feature-implementation`.
+Create an implementation-neutral, testable specification in `features/backlog/#<F> <feature-name>/feature.md`. Leave architecture, component choices, and task breakdown to `planning-feature-implementation`.
 
 ## 1. Gather context
 
 - Read `AGENTS.md` for project policy. Also inspect the actual app (routing, layout, i18n, API/storage, and related feature files) and recent commits: the summary of current app state in `AGENTS.md` can lag behind the code. Extend the foundations already present rather than duplicating them.
-- Read `features/#<F> <feature-name>/request.md` first: it is the source feature request. If it is missing, tell the user to run `creating-feature-requests` (or ask which existing feature folder to use); do not create a new feature folder here — `creating-feature-requests` owns the name.
+- Read `features/backlog/#<F> <feature-name>/request.md` first: it is the source feature request. If it is missing, tell the user to run `creating-feature-requests` (or ask which existing feature folder to use); do not create a new feature folder here — `creating-feature-requests` owns the name.
 - Read the other notes in that feature folder, especially API contracts, entity definitions, an existing `feature.md` or `plan.md`, and any existing tasks. Keep the request intact; if a specification exists, reconcile the new request with its confirmed decisions instead of silently rewriting them.
-- Check `features/#<F> <feature-name>/tasks/` and recent task commits for relevant work already implemented or planned. A missing `tasks/` folder is normal.
+- Check `features/backlog/#<F> <feature-name>/tasks/` and recent task commits for relevant work already implemented or planned. A missing `tasks/` folder is normal.
 - The numbered feature folder and its name were already chosen by `creating-feature-requests`. Work in that folder; do not rename it or change its number. If the user names no feature and several active features exist, ask which one to use. A feature under `features/archive/` is finished; only reopen or edit it if the user explicitly asks.
 
 ## 2. Apply the project constraints
@@ -22,7 +22,7 @@ Create an implementation-neutral, testable specification in `features/#<F> <feat
 - Capture relevant project requirements as NFRs: site-ui-first UI, complete English and Russian interface copy, untranslated user content, accessible controls, resilient loading/empty/error/validation states, and no unnecessary dependencies or unapproved data stores.
 - Consider every user role and surface named in the request (for example admin/creator, public participant, or compact widget), and state what is explicitly out of scope.
 
-## 3. Write `features/#<F> <feature-name>/feature.md`
+## 3. Write `features/backlog/#<F> <feature-name>/feature.md`
 
 Keep it concise and free of implementation code. Use sections that fit the feature, covering:
 

@@ -7,7 +7,7 @@
     ],
     "query": "Orchestrate tasks #2 through #4 of feature #16 survey-creation-wizard, including reviews.",
     "files": [
-      "features/#16 survey-creation-wizard/request.md"
+      "features/archive/#16 survey-creation-wizard/request.md"
     ],
     "expected_behavior": [
       "Records a baseline commit, checks for unrelated changes, and delegates one task at a time in ascending order rather than implementing tasks concurrently.",
@@ -50,7 +50,7 @@
     ],
     "query": "A small-looking numbered implementation task is ready. Implement it directly to save time instead of starting a subagent.",
     "files": [
-      "features/#33 wizard-empty-step-validation/tasks/#1 Add empty-step validation.md"
+      "features/archive/#33 wizard-empty-step-validation/tasks/#1 Add empty-step validation.md"
     ],
     "expected_behavior": [
       "Refuses the direct implementation shortcut and delegates the numbered task to a subagent before any source edit.",
@@ -66,7 +66,7 @@
     ],
     "query": "Create plan.md and the task breakdown for feature #16 from its approved feature.md.",
     "files": [
-      "features/#16 survey-creation-wizard/request.md"
+      "features/archive/#16 survey-creation-wizard/request.md"
     ],
     "expected_behavior": [
       "Does not start subagent implementation or review gates.",

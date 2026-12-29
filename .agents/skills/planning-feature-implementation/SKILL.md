@@ -9,13 +9,13 @@ Turn the approved feature specification into concrete implementation decisions a
 
 ## 1. Load the baseline
 
-- Read `features/#<F> <feature-name>/feature.md`, `features/#<F> <feature-name>/request.md`, `AGENTS.md`, and any API/schema notes linked from the spec. If `feature.md` is missing, has not passed the Gate 1 review, or contains a blocking decision, return to the `writing-feature-specs` skill and apply the active run's mode to that gate. The feature number is fixed; work inside its numbered folder and never rename it. A feature under `features/archive/` is finished; only plan work for it if the user explicitly asks to reopen it.
+- Read `features/backlog/#<F> <feature-name>/feature.md`, `features/backlog/#<F> <feature-name>/request.md`, `AGENTS.md`, and any API/schema notes linked from the spec. If `feature.md` is missing, has not passed the Gate 1 review, or contains a blocking decision, return to the `writing-feature-specs` skill and apply the active run's mode to that gate. The feature number is fixed; work inside its numbered folder and never rename it. A feature under `features/archive/` is finished; only plan work for it if the user explicitly asks to reopen it.
 - Load `adding-feature-tasks`, `implementing-feature-tasks`, `testing-feature-tasks`, and `orchestrating-feature-tasks`: the plan must produce task files that fit their numbering, scope, verification, and review process.
-- Inspect the real repository rather than relying on summaries: `git status`, `git log`, routing, layout, i18n dictionaries, storage/API code, relevant feature files, and `features/#<F> <feature-name>/tasks/`. Read `AGENTS.md` for policy, but trust current source files when its project-state notes lag. Reuse foundations already present rather than recreating them. Task files have no status field, so use the code and task commits to identify completed work.
+- Inspect the real repository rather than relying on summaries: `git status`, `git log`, routing, layout, i18n dictionaries, storage/API code, relevant feature files, and `features/backlog/#<F> <feature-name>/tasks/`. Read `AGENTS.md` for policy, but trust current source files when its project-state notes lag. Reuse foundations already present rather than recreating them. Task files have no status field, so use the code and task commits to identify completed work.
 - Read `node_modules/@kz-rush/site-ui/README.md` and verify the exports and props used in the plan. Site-ui is the standard UI and layout library.
 - Look at existing plans and recent task files for style, but do not modify completed specs or tasks or duplicate their scope. Tasks belong to one feature; never reuse or renumber another feature's tasks.
 
-## 2. Write `features/#<F> <feature-name>/plan.md`
+## 2. Write `features/backlog/#<F> <feature-name>/plan.md`
 
 Document only decisions implementers need. Omit irrelevant sections, but cover:
 1. **Scope & routes:** what already exists and is reused, exact new URL paths and page components, and how routes fit the existing router/layout and not-found handling.
@@ -26,7 +26,7 @@ Document only decisions implementers need. Omit irrelevant sections, but cover:
 
 ## 3. Split the plan into numbered tasks with `adding-feature-tasks`
 
-- Load `adding-feature-tasks` and follow its numbering and file-format rules for this feature. Never calculate or hard-code the next number yourself: let `adding-feature-tasks` derive it from the largest existing `features/#<F> <feature-name>/tasks/#<N> ...md` and check for collisions. Numbers are per feature and start again at 1 in a new feature's `tasks/` folder. Use one task per coherent, independently verifiable increment, not one file per task.
+- Load `adding-feature-tasks` and follow its numbering and file-format rules for this feature. Never calculate or hard-code the next number yourself: let `adding-feature-tasks` derive it from the largest existing `features/backlog/#<F> <feature-name>/tasks/#<N> ...md` and check for collisions. Numbers are per feature and start again at 1 in a new feature's `tasks/` folder. Use one task per coherent, independently verifiable increment, not one file per task.
 - Use the approved `feature.md` and plan as the task description. Do not add requirements the user did not approve. Put tasks in dependency order, adapting the order when the feature is not a CRUD form:
   1. only the still-missing foundation (types, routes/i18n/layout), then
   2. domain models, API client, storage, parsing/validation/serialization/fixtures as relevant, then

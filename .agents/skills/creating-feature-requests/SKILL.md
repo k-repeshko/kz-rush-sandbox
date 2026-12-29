@@ -7,7 +7,7 @@ description: "Creates a new globally numbered feature folder and its request.md 
 
 Capture the user's raw feature request in the feature workflow. This skill only creates the feature folder and `request.md`; it does not write `feature.md`, `plan.md`, or tasks, and it does not implement anything.
 
-Feature folders are numbered like task files: `features/#<F> <feature-name>/` (for example `features/#1 surveys/`), where `<F>` is the feature number. Feature numbers are global across features and are never reused, including numbers in `features/archive/`.
+Feature folders are numbered like task files: `features/backlog/#<F> <feature-name>/` (for example `features/backlog/#1 surveys/`), where `<F>` is the feature number. Feature numbers are global across features and are never reused, including numbers in `features/archive/`.
 
 ## 1. Get the request
 
@@ -16,7 +16,7 @@ Feature folders are numbered like task files: `features/#<F> <feature-name>/` (f
 
 ## 2. Choose the feature folder name
 
-- Look at matching numbered folders directly under `features/` and `features/archive/`; ignore other entries.
+- Look at matching numbered folders under `features/backlog/` and `features/archive/`; ignore `features/factory/` and other entries.
 - **Allocate the next feature number.** Find the largest `F` among folders named `#<F> <feature-name>` in both places and add 1. If there are no numbered feature folders yet, start at `1`. Do not use the number of folders or alphabetical sorting; numbers can have multiple digits and can have gaps. Never reuse a number, including one that now lives in `features/archive/`. Before creating the folder, re-check that the number is still free.
 - Derive a short, descriptive kebab-case feature name from the request: lowercase letters, digits, and hyphens, usually 1–4 words (for example `surveys` or `user-profiles`).
 - The feature folder name is `#<F> <feature-name>`, for example `#1 surveys`.
@@ -25,11 +25,11 @@ Feature folders are numbered like task files: `features/#<F> <feature-name>/` (f
 
 ## 3. Create the folder and `request.md`
 
-- Create `features/#<F> <feature-name>/` (and `features/` if needed). Do not create anything under `features/archive/` here.
-- Write `features/#<F> <feature-name>/request.md` with the user's request. You may add a short `# <Feature title>` heading and convenient Markdown, but preserve all their requirements and constraints and do not add new ones.
+- Create `features/backlog/#<F> <feature-name>/` (and `features/backlog/` if needed). Do not create anything under `features/archive/` or `features/factory/` here.
+- Write `features/backlog/#<F> <feature-name>/request.md` with the user's request. You may add a short `# <Feature title>` heading and convenient Markdown, but preserve all their requirements and constraints and do not add new ones.
 - Never overwrite an existing `request.md`. If the user confirmed an existing feature, read its `request.md` first and reconcile the new request with it instead of replacing confirmed content.
 - Do not create `feature.md`, `plan.md`, or `tasks/`. Do not implement the feature.
 
 ## 4. Report
 
-Report the chosen feature number, name, and the path to the created `features/#<F> <feature-name>/request.md`. Tell the user the next step is the `writing-feature-specs` skill.
+Report the chosen feature number, name, and the path to the created `features/backlog/#<F> <feature-name>/request.md`. Tell the user the next step is the `writing-feature-specs` skill.

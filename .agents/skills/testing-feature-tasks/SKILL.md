@@ -9,7 +9,7 @@ Use this after a task has been implemented, or when the user asks what still fai
 
 ## 1. Turn the task into checks
 
-- Read `features/#<F> <feature-name>/tasks/#N <title>.md` (or the same path under `features/archive/` for an archived feature), the `feature.md` and `plan.md` it links to, and the relevant sections of `AGENTS.md`. Task numbers are per feature: if the feature or task number is unclear (for example #N exists in more than one feature), ask rather than guessing.
+- Read `features/backlog/#<F> <feature-name>/tasks/#N <title>.md` (or the same path under `features/archive/` for an archived feature), the `feature.md` and `plan.md` it links to, and the relevant sections of `AGENTS.md`. Task numbers are per feature: if the feature or task number is unclear (for example #N exists in more than one feature), ask rather than guessing.
 - Check `git status` first and preserve unrelated local changes.
 - Write a short checklist that maps each requirement to a user-visible scenario and its expected outcome. Cover the relevant happy path, validation, empty/error state, language switch, and persistence. Derive expectations from the task, not from what the current UI happens to do.
 - Treat behavior outside the task or its plan as a note, not a failure.

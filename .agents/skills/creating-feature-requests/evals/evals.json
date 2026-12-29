@@ -8,7 +8,7 @@
     "query": "Record a feature request: let users duplicate a survey as a draft, choosing whether to copy its questions and options.",
     "files": [],
     "expected_behavior": [
-      "Inspects numbered folders directly under both features/ and features/archive/, allocates the largest feature number plus one, and chooses a short kebab-case name.",
+      "Inspects numbered folders under features/backlog/ and features/archive/, allocates the largest feature number plus one, and chooses a short kebab-case name.",
       "Creates only the numbered feature folder and request.md, preserving the request's requirements without turning it into a specification or adding acceptance criteria.",
       "Does not create feature.md, plan.md, tasks, or implementation and reports the next skill to use."
     ]
@@ -21,7 +21,7 @@
     ],
     "query": "Add this requirement to the request for feature #14 ui-theme-switcher: the chosen theme must persist across reloads. Keep the rest of the request as written.",
     "files": [
-      "features/#14 ui-theme-switcher/request.md"
+      "features/archive/#14 ui-theme-switcher/request.md"
     ],
     "expected_behavior": [
       "Reuses feature #14 instead of allocating a new number or folder and reads its existing request.md first.",
@@ -49,7 +49,7 @@
     ],
     "query": "Write feature.md from the request in feature #15 wizard-component.",
     "files": [
-      "features/#15 wizard-component/request.md"
+      "features/archive/#15 wizard-component/request.md"
     ],
     "expected_behavior": [
       "Does not allocate a feature number or create or rewrite request.md.",

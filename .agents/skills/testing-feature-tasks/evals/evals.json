@@ -7,7 +7,7 @@
     ],
     "query": "Test task #4 of feature #16 survey-creation-wizard in a browser and report whether its acceptance criteria pass.",
     "files": [
-      "features/#16 survey-creation-wizard/request.md"
+      "features/archive/#16 survey-creation-wizard/request.md"
     ],
     "expected_behavior": [
       "Turns the task requirements into a checklist, starts an isolated dev server on a dedicated port, and uses a fresh browser context with Playwright in real Chrome.",

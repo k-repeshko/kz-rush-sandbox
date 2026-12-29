@@ -17,7 +17,7 @@ acceptance review.
 - **Mandatory delegation gate:** before editing any numbered task implementation, start a subagent for that task. The lead must not open an editor or apply source patches for numbered implementation tasks. Direct implementation is a workflow violation even for a task that appears small.
 - **Subagent follow-up:** use a separate subagent for a task when it changes UI behavior and `testing-feature-tasks` is required. A subagent may be reused only for a same-task follow-up, never for a different task.
 - Run only the tasks the user asked for. Do not assume an open-ended request means every remaining task.
-- Task numbers are per feature: identify a task by `features/#<F> <feature-name>/tasks/#N <title>.md`. If the user gives only #N and it exists in more than one feature, ask which feature they mean. Never mix numbers or task files between features.
+- Task numbers are per feature: identify an active task by `features/backlog/#<F> <feature-name>/tasks/#N <title>.md`. If the user gives only #N and it exists in more than one feature, ask which feature they mean. Never mix numbers or task files between features.
 - Archived features under `features/archive/` are finished. Do not start new work on one unless the user explicitly asks to reopen it; archiving itself belongs to `developing-features` and happens only after the whole feature is verified.
 - Read `AGENTS.md`, the requested task files, and the feature's `../feature.md` and `../plan.md` that they link to. The specs are a dependency-ordered sequence: later tasks build on earlier routes, storage APIs, i18n, and components. The task files have no status field, so use their acceptance criteria and existing commits such as `feat(surveys): ...` to identify work that is already done.
 - Check `git status --short` before delegating. Do not start over unrelated uncommitted tracked changes; preserve them or ask the user. Record the starting SHA so you can review the worker's commits afterward.
@@ -34,7 +34,7 @@ acceptance review.
 
 Each subagent starts with a clean context. Use `subagent` for the worker and put every fact it needs in the prompt:
 
-1. Tell it to read `AGENTS.md`, the exact feature and task file (`features/#<F> <feature-name>/tasks/#N <title>.md`), and the `feature.md` and `plan.md` that task links to before editing.
+1. Tell it to read `AGENTS.md`, the exact feature and task file (`features/backlog/#<F> <feature-name>/tasks/#N <title>.md`), and the `feature.md` and `plan.md` that task links to before editing.
 2. Tell it to load the local `implementing-feature-tasks` skill before editing. If the task changes UI behavior or calls for verification, tell it to load and follow `testing-feature-tasks` as well; lint and build do not verify browser behavior.
 3. State the feature folder name, feature number, task number, and strict scope. It must implement only that task, not later tasks, and must follow `implementing-feature-tasks`'s verification and commit rules. Preserve unrelated local changes and do not modify the task specs, `feature.md`, or `plan.md`.
 4. Include the accepted commit and concise handoff facts from previous tasks: actual routes, i18n hook/API and key conventions, storage exports and keys, shared components, and helper signatures. Describe what exists, not an invented target API. Only carry forward facts you confirmed while reviewing the previous task.

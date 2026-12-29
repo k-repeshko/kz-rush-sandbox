@@ -60,7 +60,7 @@ not start, stop, or edit the watcher.
      another one. Continue only when the user explicitly asks to continue that
      specific run, and follow **Continue a resumed run** below.
    - **queue empty and no lock**: inspect active feature requests in
-     `features/#*/request.md` before reporting idle. Active requests are
+     `features/backlog/#*/request.md` before reporting idle. Active requests are
      deliverable queued candidates. If one or more are present and the current
      request does not identify a subset or an explicit stop at a gate, enqueue
      all deliverable active requests in numeric feature-number order with
@@ -128,13 +128,13 @@ scheduled factory prompt requests auto mode.
 all of these, rather than trusting a summary:
 
 - every task is accepted, the final acceptance task is verified, and the
-  feature folder has moved from `features/` to `features/archive/`;
+  feature folder has moved from `features/backlog/` to `features/archive/`;
 - UI behavior was actually verified with `testing-feature-tasks` in Chrome;
 - the working tree is clean and all intended changes are committed.
 
 The archive is provisional until `finish` succeeds. If the independent review
 below finds a material defect after the workflow archived the feature, move the
-whole feature folder back to active `features/` to reopen it, fix it through the
+whole feature folder back to `features/backlog/` to reopen it, fix it through the
 normal task workflows, verify it again, and archive it again. Do not call
 `finish` until that repair is complete.
 

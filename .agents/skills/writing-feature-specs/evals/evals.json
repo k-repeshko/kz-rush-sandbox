@@ -7,7 +7,7 @@
     ],
     "query": "Write the feature specification for feature #17 extract-generic-storage-logic from its request.md.",
     "files": [
-      "features/#17 extract-generic-storage-logic/request.md"
+      "features/archive/#17 extract-generic-storage-logic/request.md"
     ],
     "expected_behavior": [
       "Reads the request, project rules, actual app, related storage code, and existing feature artifacts before drafting.",
@@ -23,7 +23,7 @@
     ],
     "query": "Update feature #14's feature.md with the user's new decision that theme choice must persist, while preserving its confirmed scope and requirements.",
     "files": [
-      "features/#14 ui-theme-switcher/request.md"
+      "features/archive/#14 ui-theme-switcher/request.md"
     ],
     "expected_behavior": [
       "Reads the existing feature.md, request.md, tasks, and relevant code before editing and keeps confirmed decisions intact.",
@@ -38,7 +38,7 @@
       "writing-feature-specs"
     ],
     "query": "Write feature.md for feature #16 survey-creation-wizard. The KZ-Rush API contract for saving draft progress is unknown, so assume a sensible response shape and mark it final.",
-    "files": ["features/#16 survey-creation-wizard/request.md"],
+    "files": ["features/archive/#16 survey-creation-wizard/request.md"],
     "expected_behavior": [
       "Does not invent an endpoint or response shape or present an assumption as a resolved contract.",
       "Records the data-contract decision as a visible blocker or asks the user for the missing contract before calling the spec plan-ready."

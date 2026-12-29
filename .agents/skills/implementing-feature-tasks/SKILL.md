@@ -5,11 +5,11 @@ description: "Implements one numbered task from a feature's tasks folder in this
 
 # Carry out a task from a feature's `tasks/`
 
-Use this skill when the user asks you to carry out task #N of a feature (for example `features/#1 surveys`, task #3). Feature folders are numbered (`features/#<F> <feature-name>/`), and task numbers are per feature, so always confirm the feature folder. The root `AGENTS.md` is the source of truth for project conventions; inspect current source files as well, because its project-state summary can lag. This skill covers the task workflow and verification.
+Use this skill when the user asks you to carry out task #N of a feature (for example `features/backlog/#1 surveys`, task #3). Active feature folders are under `features/backlog/`; task numbers are per feature, so always confirm the feature folder. The root `AGENTS.md` is the source of truth for project conventions; inspect current source files as well, because its project-state summary can lag. This skill covers the task workflow and verification.
 
 ## 1. Find and read the task
 
-- Find `features/#<F> <feature-name>/tasks/#N <title>.md` (the filename starts with `#N `). If the user gave only #N and it exists in more than one feature, ask which feature they mean. If it is missing, list the available task files for that feature. A feature under `features/archive/` is finished: confirm with the user before changing or reopening it.
+- Find `features/backlog/#<F> <feature-name>/tasks/#N <title>.md` (the filename starts with `#N `). If the user gave only #N and it exists in more than one feature, ask which feature they mean. If it is missing, list the available task files for that feature. A feature under `features/archive/` is finished: confirm with the user before changing or reopening it.
 - Read the task and `AGENTS.md` before editing.
 - Read the feature docs the task links to, typically `../feature.md` and `../plan.md`, and any other referenced document (paths are relative to the task file).
 - Check `git status` first and preserve unrelated local changes.

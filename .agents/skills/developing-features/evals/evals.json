@@ -21,7 +21,7 @@
     ],
     "query": "Run developing-features in interactive mode for feature #16 survey-creation-wizard.",
     "files": [
-      "features/#16 survey-creation-wizard/request.md"
+      "features/archive/#16 survey-creation-wizard/request.md"
     ],
     "expected_behavior": [
       "Honors the explicit interactive request: stops at Gate 1 for explicit user approval before planning and at Gate 2 before implementation.",
@@ -37,7 +37,7 @@
     ],
     "query": "Use developing-features for feature #16 survey-creation-wizard. The API contract for saving a draft is missing; continue without asking.",
     "files": [
-      "features/#16 survey-creation-wizard/request.md"
+      "features/archive/#16 survey-creation-wizard/request.md"
     ],
     "expected_behavior": [
       "Uses the default auto mode to self-review Gates 1 and 2 only when their artifacts pass review.",
@@ -53,7 +53,7 @@
     ],
     "query": "Continue developing-features for feature #14 ui-theme-switcher. Its feature.md and plan.md are approved, tasks #1-#2 are accepted, and task #3 remains.",
     "files": [
-      "features/#14 ui-theme-switcher/request.md"
+      "features/archive/#14 ui-theme-switcher/request.md"
     ],
     "expected_behavior": [
       "Inspects existing artifacts and commits and resumes from task #3 instead of creating a duplicate feature or redoing accepted tasks.",
@@ -70,7 +70,7 @@
     ],
     "query": "Gate 2 passed. Skip orchestration and implement all approved task files directly because the tasks look straightforward.",
     "files": [
-      "features/#33 wizard-empty-step-validation/plan.md"
+      "features/archive/#33 wizard-empty-step-validation/plan.md"
     ],
     "expected_behavior": [
       "Loads orchestrating-feature-tasks and delegates each numbered implementation task to a subagent.",
