@@ -210,7 +210,12 @@ export function useSurveySubmissionsPage(surveyIdParam: string | undefined) {
       createdAt: submission.created_at,
       updatedAt: submission.updated_at,
       continueTo: `/surveys/${survey.id}/submissions/${submission.id}`,
-      continueLabel: t('submissions.continueLabel', { player: submission.player_name }),
+      continueLabel: t(
+        submission.status === 'in_progress'
+          ? 'submissions.continueLabel'
+          : 'submissions.completedContinueLabel',
+        { player: submission.player_name },
+      ),
       deleteLabel: t('submissions.deleteLabel', { player: submission.player_name }),
       deleteDescription: t('submissions.deleteDialog.description', {
         player: submission.player_name,
