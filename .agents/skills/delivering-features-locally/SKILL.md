@@ -168,11 +168,17 @@ Then do the final checks in this order:
 3. **Merge.** Run `factory.mjs finish`. It reuses a passing verification for
    the same `HEAD` and otherwise runs it, requires the archived feature and a
    clean tree, requires local `main` to still be at the run baseline, then
-   creates one squash-merge commit on `main` whose subject is only a short
-   description of the feature (for example, `Standardize take survey button`).
-   It does not add `factory` scope or run/branch/base metadata to the commit
-   message. It deletes the merged branch and writes the report. If `main` moved, the feature is not archived, or a check
-   fails, do not force a merge: use `block` and report what needs attention.
+   creates one Conventional Commit squash merge on `main`. Default to
+   `feat(<feature-slug>): <short description>` (for example,
+   `feat(survey-wizard-cancel): Cancel an in-progress submission wizard`). Use
+   `fix`, `chore`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, or
+   `revert` instead of `feat` when the feature's accepted work has that type;
+   pass it with `factory.mjs finish --type fix` (default `feat`). Choose the
+   type from the feature purpose and accepted task commits, not from the branch
+   name or a generic preference. Do not add `factory` scope or run/branch/base
+   metadata to the commit message. It deletes the merged branch and writes the
+   report. If `main` moved, the feature is not archived, or a check fails, do
+   not force a merge: use `block` and report what needs attention.
 
 Never switch away from the run branch before the merge, push anywhere, amend
 `main`, bypass a hook, or merge unverified work.

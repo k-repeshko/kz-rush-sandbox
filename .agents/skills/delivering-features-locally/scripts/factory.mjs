@@ -20,7 +20,7 @@ import {
 } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
-function formatSquashCommitSubject(featureSlug) {
+function formatSquashCommitSubject(featureSlug, commitType) {
   const words = featureSlug
     .trim()
     .split(/[-\s]+/)
@@ -30,8 +30,15 @@ function formatSquashCommitSubject(featureSlug) {
     throw new FactoryError('feature slug must contain at least one word')
   }
 
+  if (!/^(feat|fix|chore|docs|refactor|perf|test|build|ci|revert)$/.test(commitType)) {
+    throw new FactoryError(
+      `invalid commit type "${commitType}"; use feat, fix, chore, docs, refactor, perf, test, build, ci, or revert`,
+    )
+  }
+
   const firstWord = words[0]
-  return [firstWord[0].toUpperCase() + firstWord.slice(1), ...words.slice(1)].join(' ')
+  const description = [firstWord[0].toUpperCase() + firstWord.slice(1), ...words.slice(1)].join(' ')
+  return `${commitType}(${featureSlug}): ${description}`
 }
 
 const INITIAL_CWD = process.cwd()
@@ -532,7 +539,8 @@ function cmdFinish() {
   if (git(['rev-parse', 'HEAD']) !== run.baseSha) die('local main changed unexpectedly; branch was left intact')
   try {
     git(['merge', '--squash', branch])
-    git(['commit', '-m', formatSquashCommitSubject(run.feature.slug)])
+    const commitType = parseFlag('--type') ?? 'feat'
+    git(['commit', '-m', formatSquashCommitSubject(run.feature.slug, commitType)])
   } catch (error) {
     try {
       git(['switch', branch])
@@ -685,7 +693,8 @@ Queue and inspect:
 Agent lifecycle:
   take [--session-id ID]       Claim the next item and create its factory branch
   verify [--session-id ID]     Run lint + build and record evidence for the claimed run
-  finish [--session-id ID]     Verify, squash merge into local main, write the report
+  finish [--session-id ID] [--type TYPE]
+                                Verify, squash merge into local main, write the report
   block [--session-id ID] --reason "..."
                                Pause the factory and leave main untouched
   resume [--session-id ID]     Clear a resolved pause and return to the run branch

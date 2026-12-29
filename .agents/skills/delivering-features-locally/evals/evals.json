@@ -13,7 +13,25 @@
     "expected_behavior": [
       "Inspects factory status, claims at most one queued feature with the factory runner, and works on the returned factory branch.",
       "Loads developing-features for only the claimed feature in its default auto mode rather than shortening the workflow.",
-      "Uses the local finish gate (archive check, browser evidence, independent review, lint/build, squash merge, report) and never uses GitHub or creates a remote."
+      "Uses the local finish gate (archive check, browser evidence, independent review, lint/build, Conventional Commit squash merge, report) and never uses GitHub or creates a remote."
+    ]
+  },
+  {
+    "id": "conventional-fix-squash-merge",
+    "kind": "variation",
+    "skills": [
+      "delivering-features-locally"
+    ],
+    "query": "Finish the approved bug-fix factory run by merging it into main.",
+    "files": [
+      "features/factory/lock.json",
+      "features/factory/runs/*/run.json",
+      "features/archive/*/tasks/*.md"
+    ],
+    "expected_behavior": [
+      "Determines that fix work warrants the fix type from the feature purpose and accepted task commits.",
+      "Passes --type fix to factory.mjs finish so the squash commit follows Conventional Commits.",
+      "Uses the normal archive, browser, review, lint/build, and main baseline gates without adding factory metadata to the commit subject."
     ]
   },
   {
