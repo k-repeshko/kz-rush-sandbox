@@ -74,7 +74,7 @@ not start, stop, or edit the watcher.
      arbitrarily choosing a feature.
    - When no deliverable active `request.md` exists, load
      `processing-idea-backlog` and follow it to convert the top-level bullets in
-     `ideas.md` into numbered feature requests. Do this only in the queue-empty
+     `features/ideas.md` into numbered feature requests. Do this only in the queue-empty
      and no-lock state; never invoke it for a paused or busy factory.
    - After `processing-idea-backlog` completes, inspect active feature requests
      again. Enqueue every newly created deliverable active request unless the

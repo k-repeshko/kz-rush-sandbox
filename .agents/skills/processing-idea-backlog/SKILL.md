@@ -1,11 +1,13 @@
 ---
 name: processing-idea-backlog
-description: "Processes only top-level ideas in the Todo section of ideas.md into separate numbered feature requests, ignoring Backlog items. Use when asked to process, drain, convert, or triage the ideas Todo section; do not use for a single raw idea or for editing a feature request."
+description: "Processes only top-level ideas in the Todo section of features/ideas.md into separate numbered feature requests, ignoring Backlog items. Use when asked to process, drain, convert, or triage the ideas Todo section; do not use for a single raw idea or for editing a feature request."
 ---
 
 # Process the Idea Backlog
 
-Convert every top-level Markdown bullet under the `Todo` heading in `ideas.md` into its own feature request. Ignore the entire `Backlog` section and every other section. Treat indented bullets and other continuation lines before the next top-level bullet or section heading as details of their parent idea. Do not process nested points as separate ideas.
+Convert every top-level Markdown bullet under the `Todo` heading in `features/ideas.md` into its own feature request. Ignore the entire `Backlog` section and every other section. Treat indented bullets and other continuation lines before the next top-level bullet or section heading as details of their parent idea. Do not process nested points as separate ideas.
+
+Use `features/ideas.md` as the source of truth. Do not fall back to `ideas.md` at the repository root or infer another backlog location.
 
 When `Todo` is present as a Markdown heading, such as `## Todo`, claim only the lines from that section until the next heading of the same or higher level. If `Todo` is missing, create no requests. Do not use or infer a backlog location outside the named `Todo` section.
 
@@ -14,10 +16,10 @@ When `Todo` is present as a Markdown heading, such as `## Todo`, claim only the 
 From the repository root, run:
 
 ```bash
-python3 .agents/skills/processing-idea-backlog/scripts/idea_backlog.py claim ideas.md
+python3 .agents/skills/processing-idea-backlog/scripts/idea_backlog.py claim features/ideas.md
 ```
 
-Run this before invoking `creating-feature-requests`. The command inserts temporary claim markers on every line of every initial idea in `ideas.md` and prints JSON containing:
+Run this before invoking `creating-feature-requests`. The command inserts temporary claim markers on every line of every initial idea in `features/ideas.md` and prints JSON containing:
 
 - `run_id`
 - `ideas`, each with an `id` and the complete original Markdown block in `text`
@@ -43,7 +45,7 @@ Do not create a feature request from an unmarked bullet added after the claim st
 Pass all successfully handled ids to the helper, for example:
 
 ```bash
-python3 .agents/skills/processing-idea-backlog/scripts/idea_backlog.py finish ideas.md \
+python3 .agents/skills/processing-idea-backlog/scripts/idea_backlog.py finish features/ideas.md \
   --run-id RUN_ID \
   --handled 0 1 4
 ```
@@ -53,7 +55,7 @@ The helper atomically removes the marked lines for those ids, removes all remain
 If no ideas were handled, finish with `--handled` and no ids:
 
 ```bash
-python3 .agents/skills/processing-idea-backlog/scripts/idea_backlog.py finish ideas.md \
+python3 .agents/skills/processing-idea-backlog/scripts/idea_backlog.py finish features/ideas.md \
   --run-id RUN_ID \
   --handled
 ```
@@ -62,7 +64,7 @@ Run the finish command even after a partial failure. This releases claim markers
 
 ## 4. Verify and report
 
-Read the resulting `ideas.md` and helper JSON:
+Read the resulting `features/ideas.md` and helper JSON:
 
 - Every successfully handled initial idea is gone.
 - Every failed or unprocessed initial idea remains without a claim marker.
