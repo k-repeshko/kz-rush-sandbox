@@ -68,6 +68,16 @@ function getCompletedStepOrders(
     .map((step) => step.step_order)
 }
 
+function upsertAnswer(
+  answers: SurveySubmissionAnswer[],
+  questionOrder: number,
+  value: SubmissionAnswerValue,
+): SurveySubmissionAnswer[] {
+  const next = answers.filter((answer) => answer.question_order !== questionOrder)
+  next.push({ question_order: questionOrder, value })
+  return next.sort((left, right) => left.question_order - right.question_order)
+}
+
 function getRandomFixturePlayer() {
   if (USERS.length === 0) return null
 
@@ -212,6 +222,7 @@ export function useSurveySubmissionPage(
           initialSubmission.active_step_order,
         ),
   )
+  const [errorStepOrders, setErrorStepOrders] = useState<number[]>([])
   const [validationIssues, setValidationIssues] =
     useState<SubmissionValidationIssue[]>([])
   const [storageError, setStorageError] = useState<string | null>(null)
@@ -224,6 +235,20 @@ export function useSurveySubmissionPage(
     .slice()
     .sort((left, right) => left.step_order - right.step_order) ?? []
   const activeIndex = sortedSteps.findIndex((step) => step.step_order === activeStepOrder)
+  const isStepValid = (stepOrder: number): boolean =>
+    survey !== null &&
+    validateSubmissionStep(survey, stepOrder, answers).length === 0
+
+  function canSelectForwardStep(targetIndex: number): boolean {
+    if (activeIndex < 0 || targetIndex <= activeIndex) return true
+
+    for (let index = activeIndex; index < targetIndex; index += 1) {
+      const step = sortedSteps[index]
+      if (step === undefined || !isStepValid(step.step_order)) return false
+    }
+
+    return true
+  }
 
   const breadcrumbs: PageBreadcrumb[] =
     surveyId === null
@@ -243,14 +268,43 @@ export function useSurveySubmissionPage(
   }
 
   function setAnswer(question: SurveyQuestion, value: SubmissionAnswerValue) {
-    setAnswers((current) => {
-      const next = current.filter((answer) => answer.question_order !== question.question_order)
-      next.push({ question_order: question.question_order, value })
-      return next.sort((left, right) => left.question_order - right.question_order)
-    })
+    const nextAnswers = upsertAnswer(answers, question.question_order, value)
+    setAnswers(nextAnswers)
     guard.handleDirtyChange(true)
-    setValidationIssues([])
     setStorageError(null)
+
+    if (survey === null || activeStepOrder === null) {
+      setValidationIssues([])
+      return
+    }
+
+    const hasActiveValidation =
+      completedStepOrders.includes(activeStepOrder) ||
+      errorStepOrders.includes(activeStepOrder)
+    if (!hasActiveValidation) {
+      setValidationIssues([])
+      return
+    }
+
+    const issues = validateSubmissionStep(survey, activeStepOrder, nextAnswers)
+    if (issues.length === 0) {
+      setCompletedStepOrders((current) =>
+        current.includes(activeStepOrder) ? current : [...current, activeStepOrder],
+      )
+      setErrorStepOrders((current) =>
+        current.filter((stepOrder) => stepOrder !== activeStepOrder),
+      )
+      setValidationIssues([])
+      return
+    }
+
+    setCompletedStepOrders((current) =>
+      current.filter((stepOrder) => stepOrder !== activeStepOrder),
+    )
+    setErrorStepOrders((current) =>
+      current.includes(activeStepOrder) ? current : [...current, activeStepOrder],
+    )
+    setValidationIssues(issues)
   }
 
   function selectionCountMessage(question: SurveyQuestion): string {
@@ -357,6 +411,12 @@ export function useSurveySubmissionPage(
     if (issues.length > 0) {
       setValidationIssues(issues)
       setStorageError(null)
+      setCompletedStepOrders((current) =>
+        current.filter((stepOrder) => stepOrder !== activeStepOrder),
+      )
+      setErrorStepOrders((current) =>
+        current.includes(activeStepOrder) ? current : [...current, activeStepOrder],
+      )
       return false
     }
     const record = ensureSubmission()
@@ -380,6 +440,9 @@ export function useSurveySubmissionPage(
     setValidationIssues([])
     setCompletedStepOrders((current) =>
       current.includes(activeStepOrder) ? current : [...current, activeStepOrder],
+    )
+    setErrorStepOrders((current) =>
+      current.filter((stepOrder) => stepOrder !== activeStepOrder),
     )
     setStorageError(null)
     if (!complete && isNew) {
@@ -412,13 +475,17 @@ export function useSurveySubmissionPage(
     if (target === undefined) return
     const targetIndex = sortedSteps.findIndex((step) => step.step_order === target.step_order)
     const isAllowedForwardStep = allowedNextStepIdRef.current === stepId
+    const isForwardSelectableByValidity = canSelectForwardStep(targetIndex)
     allowedNextStepIdRef.current = null
     if (
       targetIndex > activeIndex &&
-      !completedStepOrders.includes(target.step_order) &&
+      (!completedStepOrders.includes(target.step_order) || !isForwardSelectableByValidity) &&
       !isAllowedForwardStep
     ) {
       return
+    }
+    if (target.step_order !== activeStepOrder) {
+      setValidationIssues([])
     }
     setActiveStepOrder(target.step_order)
   }
@@ -426,13 +493,15 @@ export function useSurveySubmissionPage(
   const wizardSteps = sortedSteps.map((step, index) => ({
     id: `step-${step.step_order}`,
     label: step.title,
-    status: completedStepOrders.includes(step.step_order)
-      ? 'success' as const
-      : 'in-progress' as const,
+    status: errorStepOrders.includes(step.step_order)
+      ? 'error' as const
+      : completedStepOrders.includes(step.step_order)
+        ? 'success' as const
+        : 'in-progress' as const,
     canSelect:
       step.step_order === activeStepOrder ||
       index <= activeIndex ||
-      completedStepOrders.includes(step.step_order),
+      (completedStepOrders.includes(step.step_order) && canSelectForwardStep(index)),
   }))
 
   function requiredLabel(question: SurveyQuestion): string | null {
