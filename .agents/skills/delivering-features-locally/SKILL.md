@@ -55,13 +55,14 @@ not start, stop, or edit the watcher.
 1. Run `factory.mjs status`. Interpret it before changing anything:
    - **paused**: stop and report the blocker. Only resume when the user has
      resolved it and explicitly asks to continue; then run `factory.mjs resume`
-     and follow **Continue a resumed run** below. Resume only if `lock.ownerSessionId`
-     matches `COPILOT_AGENT_SESSION_ID` for the current session.
+     and follow **Continue a resumed run** below. Resume only if `lock.sessionId`
+     matches the current harness session id supplied by `--session-id`,
+     `FACTORY_SESSION_ID`, or the harness-specific adapter available to the runner.
    - **lock present, no pause**: a run already owns the repository. Do not start
      another one. Continue only when the user explicitly asks to continue that
-     specific run **and** `lock.ownerSessionId` matches `COPILOT_AGENT_SESSION_ID`
-     for the current session. If ownership differs or is missing, stop and report
-     the run ID, owner, and current session; never resume, verify, finish, block,
+     specific run **and** `lock.sessionId` matches the session id resolved for
+     the current harness. If ownership differs or is missing, stop and report
+     the run ID, session id, and current harness session; never resume, verify, finish, block,
      or abandon another session's run.
    - **queue empty and no lock**: inspect active feature requests in
      `features/backlog/#*/request.md` before reporting idle. Active requests are
@@ -88,6 +89,9 @@ not start, stop, or edit the watcher.
    `main` and a clean working tree. If it reports idle, paused, busy, or a dirty
    or wrong-branch state, stop and report it. Never stash, discard, or commit
    unrelated changes to make the gate pass.
+   Pass a harness-neutral session id with `--session-id <id>` or set
+   `FACTORY_SESSION_ID`; the runner may otherwise use a harness-specific
+   adapter such as `COPILOT_AGENT_SESSION_ID`.
 3. Load `developing-features` and follow it for **only the claimed feature**.
    Choose its mode as that skill defines: auto is the default; honor an
    explicit interactive request, including a request to stop at its gates for
@@ -121,8 +125,9 @@ or `orchestrating-feature-tasks` as appropriate and carry on from there. For a
 blocked gate, first verify that the user's answer actually resolves it and is
 recorded in the spec or plan before continuing.
 
-Before any resumed-run command, confirm `lock.ownerSessionId` equals
-`COPILOT_AGENT_SESSION_ID`. The runner also enforces this match for
+Before any resumed-run command, confirm `lock.sessionId` equals the current
+harness session id. Supplying `--session-id` or `FACTORY_SESSION_ID` provides
+a harness-neutral identity. The runner also enforces this match for
 `resume`, `verify`, `finish`, `block`, and `abandon`. A run may be continued
 only by the session that claimed it.
 

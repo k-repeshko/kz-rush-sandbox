@@ -92,7 +92,7 @@
       "features/factory/runs/*/run.json"
     ],
     "expected_behavior": [
-      "Reads lock.ownerSessionId and compares it with COPILOT_AGENT_SESSION_ID.",
+      "Reads lock.sessionId and compares it with the current harness session id.",
       "Stops and reports the run ID and ownership mismatch instead of calling take or any run-mutating factory command.",
       "Does not edit, verify, block, resume, abandon, or finish a run owned by another session."
     ]

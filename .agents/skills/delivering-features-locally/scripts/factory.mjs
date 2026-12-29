@@ -199,7 +199,10 @@ function readLock() {
 }
 
 function currentSessionId() {
-  return process.env.COPILOT_AGENT_SESSION_ID || process.env.FACTORY_SESSION_ID || null
+  return parseFlag('--session-id')?.trim()
+    || process.env.FACTORY_SESSION_ID?.trim()
+    || process.env.COPILOT_AGENT_SESSION_ID?.trim()
+    || null
 }
 
 function readRun(runId) {
@@ -214,11 +217,13 @@ function requireLockedRun() {
   if (!lock) die('no active factory run; start one with "take" first')
   const { run, runFile } = readRun(lock.runId)
   const sessionId = currentSessionId()
-  if (!sessionId) die('cannot determine the current session id; set COPILOT_AGENT_SESSION_ID or FACTORY_SESSION_ID')
-  if (!lock.ownerSessionId) die(`run ${run.id} has no recorded owner session; do not continue or abandon it until its owner is reconciled safely`)
-  if (lock.ownerSessionId !== sessionId) {
+  if (!sessionId) {
+    die('cannot determine the current session id; pass --session-id or set FACTORY_SESSION_ID')
+  }
+  if (!lock.sessionId) die(`run ${run.id} has no recorded session id; do not continue or abandon it until its owner is reconciled safely`)
+  if (lock.sessionId !== sessionId) {
     die(
-      `run ${run.id} belongs to session ${lock.ownerSessionId}, not the current session ${sessionId}; do not continue, block, resume, verify, finish, or abandon another session's run`,
+      `run ${run.id} belongs to session ${lock.sessionId}, not the current session ${sessionId}; do not continue, block, resume, verify, finish, or abandon another session's run`,
     )
   }
   return { run, runFile }
@@ -267,6 +272,7 @@ function writeReport(run) {
     `- **Baseline:** ${run.baseSha}`,
     `- **Started:** ${run.startedAt}`,
   ]
+  if (run.sessionId) lines.push(`- **Session:** ${run.sessionId}`)
   if (run.mergedAt) lines.push(`- **Merged into main:** ${run.mergedAt} (${run.mainSha})`)
   if (run.abandonedAt) lines.push(`- **Abandoned:** ${run.abandonedAt}`)
   if (run.lastBlocker) {
@@ -435,10 +441,10 @@ function cmdTake() {
     branch,
     baseSha,
     startedAt: now(),
-    ownerSessionId: currentSessionId(),
+    sessionId: currentSessionId(),
   }
-  if (!run.ownerSessionId) {
-    die('cannot claim a run because COPILOT_AGENT_SESSION_ID or FACTORY_SESSION_ID is unavailable')
+  if (!run.sessionId) {
+    die('cannot claim a run because no session id is available; pass --session-id or set FACTORY_SESSION_ID')
   }
   const runFile = join(runDir, 'run.json')
   git(['switch', '-c', branch])
@@ -449,7 +455,7 @@ function cmdTake() {
       feature: feature.number,
       branch,
       startedAt: run.startedAt,
-      ownerSessionId: run.ownerSessionId,
+      sessionId: run.sessionId,
     })
     queue.items.shift()
     writeQueue(queue)
@@ -657,7 +663,9 @@ function cmdStatus() {
     queue: queue.items,
     paused: readJson(PAUSED_FILE, null),
     lock,
-    activeRun: run ? { id: run.id, status: run.status, feature: run.feature, branch: run.branch, baseSha: run.baseSha } : null,
+    activeRun: run
+      ? { id: run.id, status: run.status, feature: run.feature, branch: run.branch, baseSha: run.baseSha, sessionId: run.sessionId ?? null }
+      : null,
     recentRuns,
     report: existsSync(LATEST_REPORT_FILE) ? rel(LATEST_REPORT_FILE) : null,
   })
@@ -675,12 +683,14 @@ Queue and inspect:
   enqueue <feature-number>     Queue an existing active features/backlog/#N .../request.md
 
 Agent lifecycle:
-  take                         Claim the next item and create its factory branch
-  verify                       Run lint + build and record evidence for the claimed run
-  finish                       Verify, squash merge into local main, write the report
-  block --reason "..."         Pause the factory and leave main untouched
-  resume                       Clear a resolved pause and return to the run branch
-  abandon --confirm            Drop the lock without merging; keep the branch for inspection
+  take [--session-id ID]       Claim the next item and create its factory branch
+  verify [--session-id ID]     Run lint + build and record evidence for the claimed run
+  finish [--session-id ID]     Verify, squash merge into local main, write the report
+  block [--session-id ID] --reason "..."
+                               Pause the factory and leave main untouched
+  resume [--session-id ID]     Clear a resolved pause and return to the run branch
+  abandon [--session-id ID] --confirm
+                               Drop the lock without merging; keep the branch for inspection
 
 Only take/verify/finish are part of a normal run. Never bypass finish to push or
 edit main by hand. There is no remote, PR, GitHub, or CI in this design.
