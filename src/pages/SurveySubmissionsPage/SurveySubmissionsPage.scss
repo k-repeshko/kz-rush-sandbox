@@ -11,6 +11,14 @@
   width: min(100%, 10rem);
 }
 
+.survey-submissions-page__take-survey-action {
+  display: flex;
+
+  > * {
+    box-sizing: border-box;
+  }
+}
+
 .survey-submissions-page__row-actions {
   max-width: 100%;
   width: 12rem;

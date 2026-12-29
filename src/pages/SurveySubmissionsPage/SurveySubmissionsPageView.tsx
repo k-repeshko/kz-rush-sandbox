@@ -173,12 +173,15 @@ export function SurveySubmissionsPageView(page: SurveySubmissionsPageViewProps) 
               label={page.columnVisibilityLabel}
             />
             {page.surveyId !== null ? (
-              <RouteButtonLink
-                to={`/surveys/${page.surveyId}/submissions/new`}
-                aria-label={page.takeLabel}
-              >
-                {page.takeSurveyLabel}
-              </RouteButtonLink>
+              <span className="survey-submissions-page__take-survey-action">
+                <RouteButtonLink
+                  size="sm"
+                  to={`/surveys/${page.surveyId}/submissions/new`}
+                  aria-label={page.takeLabel}
+                >
+                  {page.takeSurveyLabel}
+                </RouteButtonLink>
+              </span>
             ) : null}
           </ActionGroup>
         }
