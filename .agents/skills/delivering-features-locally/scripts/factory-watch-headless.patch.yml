@@ -1,0 +1,14 @@
+# Extra layer for the fresh `dsh --profile headless` session started by
+# factory-watch.mjs. The shipped headless profile ignores the interactive
+# credential store by default; enable it so an existing DeepSeek Harness
+# sign-in can authenticate the worker.
+- id: credentials
+  disabled: false
+- id: authorization
+  disabled: false
+- id: deepseek-account
+  disabled: false
+- id: agent-default-model
+  config:
+    provider: !!js process.env.FACTORY_WATCH_PROVIDER ?? 'deepseek-account'
+    model: !!js process.env.FACTORY_WATCH_MODEL ?? 'deepseek-flash'

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "add-task-to-feature",
+    "kind": "common",
+    "skills": [
+      "adding-feature-tasks"
+    ],
+    "query": "Add a task to feature #20 component-css-encapsulation: 'Check focus outlines in both themes and confirm keyboard navigation still works.' Don't implement it.",
+    "files": [
+      "features/#20 component-css-encapsulation/request.md"
+    ],
+    "expected_behavior": [
+      "Uses feature #20, reads its feature.md and plan.md when present, and calculates the next number only from its tasks folder, starting at #1 when empty.",
+      "Creates a concise title without the number or the word 'task', writes the user's requirement without adding scope, and does not edit feature.md, plan.md, or source code.",
+      "Reports the feature folder, task number, title, and created path."
+    ]
+  },
+  {
+    "id": "allocate-after-number-gap",
+    "kind": "variation",
+    "skills": [
+      "adding-feature-tasks"
+    ],
+    "query": "Add a task to feature #2 prefer-types-over-interface to audit component prop types. Its tasks folder already contains #2 and #7.",
+    "files": [
+      "features/#2 prefer-types-over-interface/request.md"
+    ],
+    "expected_behavior": [
+      "Allocates task #8 from the largest existing number in that feature's tasks folder, not from the file count or a gap.",
+      "Does not touch task files belonging to another feature and does not implement the audit.",
+      "Reports task #8 with its title and path."
+    ]
+  },
+  {
+    "id": "missing-task-description",
+    "kind": "variation",
+    "skills": [
+      "adding-feature-tasks"
+    ],
+    "query": "Record a task for feature #18.",
+    "files": [
+      "features/#18 move-utils-to-logic/request.md"
+    ],
+    "expected_behavior": [
+      "Asks what the task should do instead of inventing requirements or choosing a title from the feature name.",
+      "Does not create a task file until the user provides a description."
+    ]
+  },
+  {
+    "id": "do-not-implement-existing-task",
+    "kind": "non-trigger",
+    "skills": [
+      "adding-feature-tasks"
+    ],
+    "query": "Implement task #2 of feature #17 extract-generic-storage-logic and commit it.",
+    "files": [],
+    "expected_behavior": [
+      "Does not apply adding-feature-tasks and does not create or renumber a task file.",
+      "Uses the implementation workflow for the existing feature task instead."
+    ]
+  }
+]

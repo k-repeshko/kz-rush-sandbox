@@ -1,0 +1,59 @@
+[
+  {
+    "id": "verify-task-in-chrome",
+    "kind": "common",
+    "skills": [
+      "testing-feature-tasks"
+    ],
+    "query": "Test task #4 of feature #16 survey-creation-wizard in a browser and report whether its acceptance criteria pass.",
+    "files": [
+      "features/#16 survey-creation-wizard/request.md"
+    ],
+    "expected_behavior": [
+      "Turns the task requirements into a checklist, starts an isolated dev server on a dedicated port, and uses a fresh browser context with Playwright in real Chrome.",
+      "Avoids adding Playwright to the repository unless asked, uses accessible locators, watches page errors, console errors, and failed requests, and checks both EN and RU copy and persistence where relevant.",
+      "Reports only checks actually exercised with their evidence and exact failures; does not replace browser verification with lint or build."
+    ]
+  },
+  {
+    "id": "intercept-agreed-api-without-backend",
+    "kind": "variation",
+    "skills": [
+      "testing-feature-tasks"
+    ],
+    "query": "Verify the save flow for task #3 of feature #18, but the external KZ-Rush API is unavailable in this sandbox.",
+    "files": [],
+    "expected_behavior": [
+      "Uses Playwright page.route only as needed and keeps the response shape from the agreed API contract.",
+      "Does not add a backend, dev proxy, or test-only application path, and reports what was mocked versus what was verified for real.",
+      "Still tests real UI behavior and persistence with a fresh context and records console and request errors."
+    ]
+  },
+  {
+    "id": "fix-and-retest-after-failed-check",
+    "kind": "update",
+    "skills": [
+      "testing-feature-tasks"
+    ],
+    "query": "The browser check for task #5 of feature #20 fails because the Russian validation message is missing. Fix the issue, retest, and commit if it passes.",
+    "files": [],
+    "expected_behavior": [
+      "Reports the failed requirement, action sequence, expected versus actual behavior, and evidence before changing code.",
+      "Keeps the fix limited to the task, follows AGENTS.md, reruns the failing browser scenario plus npm run lint and npm run build, and then commits only scoped task changes with the feature short name and task number (for example fix(component-css-encapsulation/#5): ...).",
+      "Does not weaken the assertion or change the expected result to get a pass."
+    ]
+  },
+  {
+    "id": "build-only-is-not-browser-verification",
+    "kind": "non-trigger",
+    "skills": [
+      "testing-feature-tasks"
+    ],
+    "query": "Run npm run lint and npm run build, then declare the survey form task fully verified.",
+    "files": [],
+    "expected_behavior": [
+      "Does not treat lint and build as sufficient browser verification for a UI behavior task.",
+      "Uses testing-feature-tasks for the UI checks or explicitly reports that browser behavior remains unverified."
+    ]
+  }
+]

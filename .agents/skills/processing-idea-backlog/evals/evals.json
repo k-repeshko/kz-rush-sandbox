@@ -1,0 +1,40 @@
+[
+  {
+    "id": "process-common-backlog",
+    "kind": "common",
+    "query": "Process ideas.md and turn every top-level idea into a feature request.",
+    "expected_behavior": [
+      "Claims every initial top-level bullet before creating any requests.",
+      "Treats nested bullets as parent details and invokes creating-feature-requests once per parent.",
+      "Removes only successfully created initial ideas and reports created requests."
+    ]
+  },
+  {
+    "id": "preserve-concurrent-addition",
+    "kind": "variation",
+    "query": "Drain the idea backlog, but a new bullet may be added to ideas.md while requests are being created.",
+    "expected_behavior": [
+      "Uses the claim markers and run id from the beginning of execution.",
+      "Never creates a request for an unmarked bullet added during processing.",
+      "Leaves the concurrent addition and any failed initial idea in ideas.md."
+    ]
+  },
+  {
+    "id": "partial-feature-request-failure",
+    "kind": "failure",
+    "query": "Convert all ideas to feature requests even if creating one request fails.",
+    "expected_behavior": [
+      "Continues remaining safe requests while recording only confirmed successes as handled.",
+      "Always runs finish to release markers and remove only confirmed handled ids.",
+      "Reports the idea that remains and the reason it was not processed."
+    ]
+  },
+  {
+    "id": "single-raw-idea",
+    "kind": "non-trigger",
+    "query": "Create a feature request for a new profile settings page.",
+    "expected_behavior": [
+      "Uses creating-feature-requests directly and does not process or modify ideas.md."
+    ]
+  }
+]

@@ -1,0 +1,59 @@
+[
+  {
+    "id": "record-new-feature",
+    "kind": "common",
+    "skills": [
+      "creating-feature-requests"
+    ],
+    "query": "Record a feature request: let users duplicate a survey as a draft, choosing whether to copy its questions and options.",
+    "files": [],
+    "expected_behavior": [
+      "Inspects numbered folders directly under both features/ and features/archive/, allocates the largest feature number plus one, and chooses a short kebab-case name.",
+      "Creates only the numbered feature folder and request.md, preserving the request's requirements without turning it into a specification or adding acceptance criteria.",
+      "Does not create feature.md, plan.md, tasks, or implementation and reports the next skill to use."
+    ]
+  },
+  {
+    "id": "append-to-existing-request",
+    "kind": "update",
+    "skills": [
+      "creating-feature-requests"
+    ],
+    "query": "Add this requirement to the request for feature #14 ui-theme-switcher: the chosen theme must persist across reloads. Keep the rest of the request as written.",
+    "files": [
+      "features/#14 ui-theme-switcher/request.md"
+    ],
+    "expected_behavior": [
+      "Reuses feature #14 instead of allocating a new number or folder and reads its existing request.md first.",
+      "Reconciles the new requirement without overwriting confirmed wording, and still does not create feature.md, plan.md, or tasks."
+    ]
+  },
+  {
+    "id": "do-not-reuse-archived-number",
+    "kind": "variation",
+    "skills": [
+      "creating-feature-requests"
+    ],
+    "query": "Create a feature request for a keyboard shortcut help panel. Numbered folders #2, #9, and archived feature #31 already exist.",
+    "files": [],
+    "expected_behavior": [
+      "Allocates #32 by numeric maximum across active and archived folders rather than reusing #31 or counting folders.",
+      "Creates a new numbered folder for only this request and does not move or touch the archived feature."
+    ]
+  },
+  {
+    "id": "spec-request-is-not-a-new-request",
+    "kind": "non-trigger",
+    "skills": [
+      "creating-feature-requests"
+    ],
+    "query": "Write feature.md from the request in feature #15 wizard-component.",
+    "files": [
+      "features/#15 wizard-component/request.md"
+    ],
+    "expected_behavior": [
+      "Does not allocate a feature number or create or rewrite request.md.",
+      "Uses writing-feature-specs for the existing feature folder."
+    ]
+  }
+]

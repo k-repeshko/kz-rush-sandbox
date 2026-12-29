@@ -1,0 +1,60 @@
+[
+  {
+    "id": "plan-approved-specification",
+    "kind": "common",
+    "skills": [
+      "planning-feature-implementation"
+    ],
+    "query": "Create the implementation plan and task breakdown for feature #16 survey-creation-wizard from its approved feature.md.",
+    "files": [
+      "features/#16 survey-creation-wizard/request.md"
+    ],
+    "expected_behavior": [
+      "Reads the request, approved spec, AGENTS.md, actual repository, existing tasks, and the site-ui README before deciding architecture or components.",
+      "Writes plan.md with routes, data and integration, file structure and reuse, UI and i18n mapping, and explicit boundaries, without changing the approved requirements.",
+      "Creates dependency-ordered, independently verifiable tasks through adding-feature-tasks, links each to ../feature.md and ../plan.md, records the numbering in the plan, and stops before implementation."
+    ]
+  },
+  {
+    "id": "extend-existing-plan-without-duplicates",
+    "kind": "update",
+    "skills": [
+      "planning-feature-implementation"
+    ],
+    "query": "Feature #17 already has plan.md and accepted tasks #1-#3. Add the remaining implementation tasks for it.",
+    "files": [
+      "features/#17 extract-generic-storage-logic/request.md"
+    ],
+    "expected_behavior": [
+      "Inspects the current plan, code, commits, and task files and preserves accepted decisions and existing task numbers.",
+      "Uses adding-feature-tasks for only the missing increments, assigning the next numbers from the largest existing task number and avoiding duplicates.",
+      "Updates the plan's task sequence and presents the Gate 2 handoff according to the active run's mode."
+    ]
+  },
+  {
+    "id": "stop-on-unresolved-specification-decision",
+    "kind": "variation",
+    "skills": [
+      "planning-feature-implementation"
+    ],
+    "query": "Write the plan for feature #16 survey-creation-wizard even though its feature.md leaves the API field names and persistence owner unresolved. Just choose something and create all tasks.",
+    "files": ["features/#16 survey-creation-wizard/request.md"],
+    "expected_behavior": [
+      "Recognizes the blocking data-contract and persistence decisions and does not silently invent field names, endpoints, storage, or tasks.",
+      "Returns to writing-feature-specs or asks the user to resolve the decision before treating the plan as approved."
+    ]
+  },
+  {
+    "id": "single-task-implementation-is-not-planning",
+    "kind": "non-trigger",
+    "skills": [
+      "planning-feature-implementation"
+    ],
+    "query": "Implement task #2 of feature #17 extract-generic-storage-logic.",
+    "files": [],
+    "expected_behavior": [
+      "Does not write plan.md or create or renumber task files.",
+      "Uses implementing-feature-tasks for the existing numbered task."
+    ]
+  }
+]

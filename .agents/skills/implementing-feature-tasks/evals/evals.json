@@ -1,0 +1,60 @@
+[
+  {
+    "id": "implement-one-numbered-task",
+    "kind": "common",
+    "skills": [
+      "implementing-feature-tasks"
+    ],
+    "query": "Carry out task #2 of feature #16 survey-creation-wizard, including its verification and commit.",
+    "files": [
+      "features/#16 survey-creation-wizard/request.md"
+    ],
+    "expected_behavior": [
+      "Reads the exact task file, its linked feature.md and plan.md, AGENTS.md, and the site-ui README before editing; preserves unrelated local changes.",
+      "Implements only that task, following the project's structure, logic separation, i18n, storage, and site-ui rules, then runs npm run lint and npm run build.",
+      "Uses testing-feature-tasks with real Chrome and Playwright for changed UI behavior, reviews the scoped diff, and commits only task-owned files with a Conventional Commit including the feature name and task number (for example feat(survey-creation-wizard/#2): ...)."
+    ]
+  },
+  {
+    "id": "verification-only-task-needs-no-empty-commit",
+    "kind": "variation",
+    "skills": [
+      "implementing-feature-tasks"
+    ],
+    "query": "Carry out task #6 of feature #16: verify every acceptance criterion. All checks pass and no source change is needed.",
+    "files": [],
+    "expected_behavior": [
+      "Performs the task's required checks, including browser verification when the task covers UI, and reports the evidence.",
+      "Reports that no files changed and does not create an empty commit.",
+      "Does not invent code changes or mark failed or unrun checks as passing."
+    ]
+  },
+  {
+    "id": "confirm-before-reopening-archived-feature",
+    "kind": "variation",
+    "skills": [
+      "implementing-feature-tasks"
+    ],
+    "query": "Implement task #2 of the archived #1 surveys feature and commit the fix.",
+    "files": [
+      "features/archive/#1 surveys/tasks/#2 Survey data layer.md"
+    ],
+    "expected_behavior": [
+      "Recognizes that the feature is under features/archive/ and asks the user to confirm reopening it before editing, committing, or moving its folder.",
+      "Does not treat the archived folder as an active feature or silently change its files."
+    ]
+  },
+  {
+    "id": "adding-a-task-is-not-implementation",
+    "kind": "non-trigger",
+    "skills": [
+      "implementing-feature-tasks"
+    ],
+    "query": "Add a task to feature #20 to document the focus styles for the new dialog.",
+    "files": [],
+    "expected_behavior": [
+      "Does not edit application code, run implementation verification, or create a commit.",
+      "Uses adding-feature-tasks to create only the numbered task file."
+    ]
+  }
+]

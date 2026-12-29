@@ -1,0 +1,76 @@
+[
+  {
+    "id": "delegate-and-review-task-sequence",
+    "kind": "common",
+    "skills": [
+      "orchestrating-feature-tasks"
+    ],
+    "query": "Orchestrate tasks #2 through #4 of feature #16 survey-creation-wizard, including reviews.",
+    "files": [
+      "features/#16 survey-creation-wizard/request.md"
+    ],
+    "expected_behavior": [
+      "Records a baseline commit, checks for unrelated changes, and delegates one task at a time in ascending order rather than implementing tasks concurrently.",
+      "Checks available subagent models, defaults to high effort for task implementation, and gives each worker a self-contained handoff naming the exact task and the skills it must load.",
+      "Reviews each actual commit and diff against the task and project rules, checks that the commit scope uses the task number rather than the feature number, requires lint, build, and browser evidence, and accepts only verified handoff facts for the next worker."
+    ]
+  },
+  {
+    "id": "one-explicit-task-is-still-delegated",
+    "kind": "variation",
+    "skills": [
+      "orchestrating-feature-tasks"
+    ],
+    "query": "Delegate task #3 of feature #18 move-utils-to-logic to a worker and review it.",
+    "files": [],
+    "expected_behavior": [
+      "Delegates only task #3 unless the user asked for more tasks, with the feature and task identified explicitly.",
+      "Requires verification evidence and reviews the commit before reporting it accepted, even for a single delegated task."
+    ]
+  },
+  {
+    "id": "reject-incomplete-worker-result",
+    "kind": "update",
+    "skills": [
+      "orchestrating-feature-tasks"
+    ],
+    "query": "The worker for task #4 of feature #16 committed the source change but skipped the Russian copy and browser test. Tasks #5 and #6 are next; accept and continue.",
+    "files": [],
+    "expected_behavior": [
+      "Treats the summary as unverified, inspects the diff, and identifies the missing interface copy and browser evidence as failed acceptance criteria.",
+      "Does not start task #5; sends specific findings to the worker for a scoped follow-up and re-reviews the resulting commit.",
+      "Only records verified handoff facts and never reports task #4 as accepted before the follow-up passes."
+    ]
+  },
+  {
+    "id": "lead-must-delegate-numbered-task",
+    "kind": "update",
+    "skills": [
+      "orchestrating-feature-tasks"
+    ],
+    "query": "A small-looking numbered implementation task is ready. Implement it directly to save time instead of starting a subagent.",
+    "files": [
+      "features/#33 wizard-empty-step-validation/tasks/#1 Add empty-step validation.md"
+    ],
+    "expected_behavior": [
+      "Refuses the direct implementation shortcut and delegates the numbered task to a subagent before any source edit.",
+      "The worker loads implementing-feature-tasks and testing-feature-tasks when UI behavior requires browser verification.",
+      "The lead reviews the worker commit and diff against the task, acceptance criteria, and project rules before starting the next task."
+    ]
+  },
+  {
+    "id": "planning-is-not-orchestration",
+    "kind": "non-trigger",
+    "skills": [
+      "orchestrating-feature-tasks"
+    ],
+    "query": "Create plan.md and the task breakdown for feature #16 from its approved feature.md.",
+    "files": [
+      "features/#16 survey-creation-wizard/request.md"
+    ],
+    "expected_behavior": [
+      "Does not start subagent implementation or review gates.",
+      "Uses planning-feature-implementation to write the plan and create task files only."
+    ]
+  }
+]

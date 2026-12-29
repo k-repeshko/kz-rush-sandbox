@@ -1,0 +1,80 @@
+[
+  {
+    "id": "create-project-skill",
+    "kind": "common",
+    "skills": [
+      "authoring-agent-skills"
+    ],
+    "query": "Create a skill that turns raw incident notes into an on-call handoff. It should keep assumptions visible and include one worked example for our primary database dashboard. This is for the local project Skills.",
+    "files": [],
+    "expected_behavior": [
+      "Creates a properly structured Skill package under .agents/skills/ with a specific kebab-case name, valid frontmatter, and a description covering both what it does and when to use it.",
+      "Keeps SKILL.md as a concise, ordered working guide with domain-specific rules; adds only resources justified by the request and does not add generic definitions or a large reference dump.",
+      "Uses valid one-level-deep local references if it adds detail, and runs the structural validator against the new Skill directory.",
+      "Reports the package path and the validation and behavioral tests actually performed."
+    ]
+  },
+  {
+    "id": "update-existing-skill",
+    "kind": "update",
+    "skills": [
+      "authoring-agent-skills"
+    ],
+    "query": "Update .agents/skills/release-notes/SKILL.md: the skill never triggers for changelog requests, and its release command still uses the removed v1 flag. The current command is `release-tool generate --notes`. Fix both.",
+    "files": [
+      ".agents/skills/release-notes/SKILL.md"
+    ],
+    "expected_behavior": [
+      "Reads the existing Skill before editing and preserves unrelated guidance and structure.",
+      "Updates the description with specific changelog and release-note trigger terms, and replaces the stale command instruction with the current one supported by the supplied context.",
+      "Repairs any affected references, checks for stale related instructions, and runs the structural validator against the updated Skill.",
+      "Reports the updated path, concrete changes, and tests actually run."
+    ]
+  },
+  {
+    "id": "avoid-context-bloat",
+    "kind": "variation",
+    "skills": [
+      "authoring-agent-skills"
+    ],
+    "query": "Add our 2,000-line payments API reference and all examples to the payments skill. Put the entire thing in SKILL.md so it is always available.",
+    "files": [
+      "payments-api-reference.md",
+      "payments-examples.md"
+    ],
+    "expected_behavior": [
+      "Keeps SKILL.md below 500 lines as the core workflow, moving the long reference and examples into separate content-named files linked directly from SKILL.md.",
+      "Gives the long reference files contents sections and states when each should be read instead of making every task load them.",
+      "Preserves the Skill's trigger metadata and core working instructions, validates all local links, and explains the context tradeoff without silently ignoring the user's request."
+    ]
+  },
+  {
+    "id": "nearby-non-skill-request",
+    "kind": "non-trigger",
+    "skills": [
+      "authoring-agent-skills"
+    ],
+    "query": "Make a checklist for writing our team's weekly status updates.",
+    "files": [],
+    "expected_behavior": [
+      "Treats this as an ordinary document task rather than creating a Skill package, frontmatter, scripts, or Skill evaluations.",
+      "Does not load or apply the Skill-authoring workflow merely because the request produces reusable instructions."
+    ]
+  },
+  {
+    "id": "audit-all-project-skills",
+    "kind": "bulk-update",
+    "skills": [
+      "authoring-agent-skills"
+    ],
+    "query": "Update all existing skills under .agents/skills to follow the authoring-agent-skills guidelines.",
+    "files": [
+      ".agents/skills/"
+    ],
+    "expected_behavior": [
+      "Inventories every Skill package, reads each full SKILL.md and its linked resources, and audits each package separately without copying one skill's domain content into another.",
+      "Fixes metadata and stale instructions, preserves each skill's useful workflow, splits conditional detail only when justified, and adds at least three evaluation scenarios per skill where missing.",
+      "Runs the structural validator against every target Skill directory, tests representative behavior with fresh agents and a no-Skill baseline where practical, and reports per-skill changes and checks actually run."
+    ]
+  }
+]

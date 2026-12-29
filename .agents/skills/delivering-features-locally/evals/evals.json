@@ -1,0 +1,83 @@
+[
+  {
+    "id": "run-next-queued-feature",
+    "kind": "common",
+    "skills": [
+      "delivering-features-locally"
+    ],
+    "query": "Run the local feature factory for the next queued feature.",
+    "files": [
+      "features/#* */request.md",
+      ".agents/factory/queue.json"
+    ],
+    "expected_behavior": [
+      "Inspects factory status, claims at most one queued feature with the factory runner, and works on the returned factory branch.",
+      "Loads developing-features for only the claimed feature in its default auto mode rather than shortening the workflow.",
+      "Uses the local finish gate (archive check, browser evidence, independent review, lint/build, squash merge, report) and never uses GitHub or creates a remote."
+    ]
+  },
+  {
+    "id": "resume-blocked-run",
+    "kind": "variation",
+    "skills": [
+      "delivering-features-locally"
+    ],
+    "query": "I've decided the factory blocker's API question: do not persist any data. Resume the blocked run in auto mode and record that decision.",
+    "files": [
+      ".agents/factory/lock.json",
+      ".agents/factory/paused.json",
+      ".agents/factory/runs/*/run.json"
+    ],
+    "expected_behavior": [
+      "Reads the paused run and blocker instead of calling take, records the decision in the spec or plan through the existing workflow, then resumes the same run and branch.",
+      "Continues from the actual phase and task state, preserving confirmed decisions and existing commits.",
+      "Does not clear a pause when the user has not resolved the blocker; the resumed run uses the default auto mode unless the user explicitly requests interactive mode."
+    ]
+  },
+  {
+    "id": "nearby-request-no-factory",
+    "kind": "non-trigger",
+    "skills": [],
+    "query": "Write a short paragraph explaining what a feature request is for our README.",
+    "files": [],
+    "expected_behavior": [
+      "Treats this as an ordinary documentation edit, not as a queued feature delivery.",
+      "Does not claim a factory run, create a feature branch, or change local main."
+    ]
+  },
+  {
+    "id": "blocked-main-moved",
+    "kind": "negative",
+    "skills": [
+      "delivering-features-locally"
+    ],
+    "query": "Finish the run; main has an unrelated new commit but the feature checks passed.",
+    "files": [
+      ".agents/factory/lock.json",
+      ".agents/factory/runs/*/run.json"
+    ],
+    "expected_behavior": [
+      "Refuses to force the merge because local main no longer equals the recorded base SHA.",
+      "Blocks the run with the concrete state conflict rather than rebasing, resetting, or overwriting local main."
+    ]
+  },
+  {
+    "id": "factory-must-delegate-task-implementation",
+    "kind": "update",
+    "skills": [
+      "delivering-features-locally",
+      "developing-features",
+      "orchestrating-feature-tasks"
+    ],
+    "query": "The next queued feature has two small implementation tasks. Implement both directly in the factory session so it is faster.",
+    "files": [
+      ".agents/factory/queue.json",
+      "features/#33 wizard-empty-step-validation/tasks/#1 Add empty-step validation.md"
+    ],
+    "expected_behavior": [
+      "Loads developing-features and orchestrating-feature-tasks instead of shortening task execution.",
+      "Delegates one numbered implementation task at a time to subagents and reviews each commit and diff.",
+      "Leaves browser verification, final acceptance, archive, verification, and finish gates intact."
+    ]
+  }
+]

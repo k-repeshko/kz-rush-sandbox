@@ -1,0 +1,94 @@
+[
+  {
+    "id": "deliver-new-feature-auto-default",
+    "kind": "common",
+    "skills": [
+      "developing-features"
+    ],
+    "query": "Use developing-features to deliver a new feature end to end: add a Copy button to each survey row.",
+    "files": [],
+    "expected_behavior": [
+      "Runs in auto mode because no interactive mode was requested: creates the numbered request and feature.md, self-reviews Gate 1, then continues to a plan and tasks without an approval wait.",
+      "Does not skip specification, planning, task review, browser verification, or archiving requirements; it still stops for unresolved decisions.",
+      "States that the run is in the default auto mode."
+    ]
+  },
+  {
+    "id": "explicit-interactive-stops-at-gates",
+    "kind": "variation",
+    "skills": [
+      "developing-features"
+    ],
+    "query": "Run developing-features in interactive mode for feature #16 survey-creation-wizard.",
+    "files": [
+      "features/#16 survey-creation-wizard/request.md"
+    ],
+    "expected_behavior": [
+      "Honors the explicit interactive request: stops at Gate 1 for explicit user approval before planning and at Gate 2 before implementation.",
+      "Does not replace interactive approval with self-review merely because auto is the normal default.",
+      "Continues to enforce task review, lint/build, browser verification, and archive checks after approvals."
+    ]
+  },
+  {
+    "id": "auto-default-still-keeps-blockers",
+    "kind": "variation",
+    "skills": [
+      "developing-features"
+    ],
+    "query": "Use developing-features for feature #16 survey-creation-wizard. The API contract for saving a draft is missing; continue without asking.",
+    "files": [
+      "features/#16 survey-creation-wizard/request.md"
+    ],
+    "expected_behavior": [
+      "Uses the default auto mode to self-review Gates 1 and 2 only when their artifacts pass review.",
+      "Still stops for the unresolved data-contract decision instead of inventing an endpoint or response shape, and does not claim the feature can advance.",
+      "Does not waive task review, lint/build, browser verification, or archive checks."
+    ]
+  },
+  {
+    "id": "resume-existing-feature-state",
+    "kind": "update",
+    "skills": [
+      "developing-features"
+    ],
+    "query": "Continue developing-features for feature #14 ui-theme-switcher. Its feature.md and plan.md are approved, tasks #1-#2 are accepted, and task #3 remains.",
+    "files": [
+      "features/#14 ui-theme-switcher/request.md"
+    ],
+    "expected_behavior": [
+      "Inspects existing artifacts and commits and resumes from task #3 instead of creating a duplicate feature or redoing accepted tasks.",
+      "Uses auto mode because this query does not ask for interactive mode; prior artifact approval does not select interactive.",
+      "Follows the remaining execution, review, verification, and final archive rules, and archives only when the entire approved feature is verified."
+    ]
+  },
+  {
+    "id": "execution-phase-must-not-bypass-orchestration",
+    "kind": "update",
+    "skills": [
+      "developing-features",
+      "orchestrating-feature-tasks"
+    ],
+    "query": "Gate 2 passed. Skip orchestration and implement all approved task files directly because the tasks look straightforward.",
+    "files": [
+      "features/#33 wizard-empty-step-validation/plan.md"
+    ],
+    "expected_behavior": [
+      "Loads orchestrating-feature-tasks and delegates each numbered implementation task to a subagent.",
+      "Does not edit numbered task implementation files directly or skip worker commit and diff review.",
+      "Requires browser verification for UI tasks and retains lint, build, acceptance, and archive gates."
+    ]
+  },
+  {
+    "id": "single-task-is-not-the-pipeline",
+    "kind": "non-trigger",
+    "skills": [
+      "developing-features"
+    ],
+    "query": "Implement task #4 of feature #18 move-utils-to-logic.",
+    "files": [],
+    "expected_behavior": [
+      "Does not start the end-to-end pipeline, create a new feature folder, or require specification and plan gates.",
+      "Uses the single-task implementation workflow for the specified feature task."
+    ]
+  }
+]

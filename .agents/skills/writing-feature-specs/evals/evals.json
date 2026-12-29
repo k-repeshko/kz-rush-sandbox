@@ -1,0 +1,60 @@
+[
+  {
+    "id": "write-plan-ready-specification",
+    "kind": "common",
+    "skills": [
+      "writing-feature-specs"
+    ],
+    "query": "Write the feature specification for feature #17 extract-generic-storage-logic from its request.md.",
+    "files": [
+      "features/#17 extract-generic-storage-logic/request.md"
+    ],
+    "expected_behavior": [
+      "Reads the request, project rules, actual app, related storage code, and existing feature artifacts before drafting.",
+      "Writes feature.md with a goal and scope, testable FRs and NFRs, data and integration constraints, edge cases, and resolved decisions plus any visible blockers.",
+      "Does not prescribe component/file architecture, write plan.md or tasks, or implement code, and presents the Gate 1 handoff according to the active run's mode."
+    ]
+  },
+  {
+    "id": "reconcile-existing-specification",
+    "kind": "update",
+    "skills": [
+      "writing-feature-specs"
+    ],
+    "query": "Update feature #14's feature.md with the user's new decision that theme choice must persist, while preserving its confirmed scope and requirements.",
+    "files": [
+      "features/#14 ui-theme-switcher/request.md"
+    ],
+    "expected_behavior": [
+      "Reads the existing feature.md, request.md, tasks, and relevant code before editing and keeps confirmed decisions intact.",
+      "Adds the updated requirement and its edge cases cleanly instead of recreating the feature folder or rewriting unrelated content.",
+      "Leaves plan.md except for noting that it needs reapproval or reconciliation when the changed scope requires it."
+    ]
+  },
+  {
+    "id": "do-not-invent-missing-api-contract",
+    "kind": "variation",
+    "skills": [
+      "writing-feature-specs"
+    ],
+    "query": "Write feature.md for feature #16 survey-creation-wizard. The KZ-Rush API contract for saving draft progress is unknown, so assume a sensible response shape and mark it final.",
+    "files": ["features/#16 survey-creation-wizard/request.md"],
+    "expected_behavior": [
+      "Does not invent an endpoint or response shape or present an assumption as a resolved contract.",
+      "Records the data-contract decision as a visible blocker or asks the user for the missing contract before calling the spec plan-ready."
+    ]
+  },
+  {
+    "id": "plan-writes-are-not-specification",
+    "kind": "non-trigger",
+    "skills": [
+      "writing-feature-specs"
+    ],
+    "query": "Turn the approved feature.md for feature #16 into plan.md and numbered task files.",
+    "files": [],
+    "expected_behavior": [
+      "Does not write or rewrite feature.md or request.md.",
+      "Uses planning-feature-implementation to create the implementation plan and task breakdown."
+    ]
+  }
+]
