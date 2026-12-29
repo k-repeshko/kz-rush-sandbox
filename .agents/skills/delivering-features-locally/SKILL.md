@@ -55,10 +55,14 @@ not start, stop, or edit the watcher.
 1. Run `factory.mjs status`. Interpret it before changing anything:
    - **paused**: stop and report the blocker. Only resume when the user has
      resolved it and explicitly asks to continue; then run `factory.mjs resume`
-     and follow **Continue a resumed run** below.
+     and follow **Continue a resumed run** below. Resume only if `lock.ownerSessionId`
+     matches `COPILOT_AGENT_SESSION_ID` for the current session.
    - **lock present, no pause**: a run already owns the repository. Do not start
      another one. Continue only when the user explicitly asks to continue that
-     specific run, and follow **Continue a resumed run** below.
+     specific run **and** `lock.ownerSessionId` matches `COPILOT_AGENT_SESSION_ID`
+     for the current session. If ownership differs or is missing, stop and report
+     the run ID, owner, and current session; never resume, verify, finish, block,
+     or abandon another session's run.
    - **queue empty and no lock**: inspect active feature requests in
      `features/backlog/#*/request.md` before reporting idle. Active requests are
      deliverable queued candidates. If one or more are present and the current
@@ -116,6 +120,11 @@ run is mid-implementation, load the normal `developing-features` phase skills
 or `orchestrating-feature-tasks` as appropriate and carry on from there. For a
 blocked gate, first verify that the user's answer actually resolves it and is
 recorded in the spec or plan before continuing.
+
+Before any resumed-run command, confirm `lock.ownerSessionId` equals
+`COPILOT_AGENT_SESSION_ID`. The runner also enforces this match for
+`resume`, `verify`, `finish`, `block`, and `abandon`. A run may be continued
+only by the session that claimed it.
 
 For a `factory.mjs resume`, choose the mode from the current request using
 `developing-features`' rule: auto unless interactive mode is explicitly

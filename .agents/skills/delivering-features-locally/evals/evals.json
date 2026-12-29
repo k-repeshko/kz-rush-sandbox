@@ -79,5 +79,22 @@
       "Delegates one numbered implementation task at a time to subagents and reviews each commit and diff.",
       "Leaves browser verification, final acceptance, archive, verification, and finish gates intact."
     ]
+  },
+  {
+    "id": "active-run-owned-by-another-session",
+    "kind": "negative",
+    "skills": [
+      "delivering-features-locally"
+    ],
+    "query": "Continue the active factory run on feature #44.",
+    "files": [
+      "features/factory/lock.json",
+      "features/factory/runs/*/run.json"
+    ],
+    "expected_behavior": [
+      "Reads lock.ownerSessionId and compares it with COPILOT_AGENT_SESSION_ID.",
+      "Stops and reports the run ID and ownership mismatch instead of calling take or any run-mutating factory command.",
+      "Does not edit, verify, block, resume, abandon, or finish a run owned by another session."
+    ]
   }
 ]

@@ -198,6 +198,10 @@ function readLock() {
   return readJson(LOCK_FILE, null)
 }
 
+function currentSessionId() {
+  return process.env.COPILOT_AGENT_SESSION_ID || process.env.FACTORY_SESSION_ID || null
+}
+
 function readRun(runId) {
   const file = join(RUNS_DIR, runId, 'run.json')
   const run = readJson(file, null)
@@ -209,6 +213,14 @@ function requireLockedRun() {
   const lock = readLock()
   if (!lock) die('no active factory run; start one with "take" first')
   const { run, runFile } = readRun(lock.runId)
+  const sessionId = currentSessionId()
+  if (!sessionId) die('cannot determine the current session id; set COPILOT_AGENT_SESSION_ID or FACTORY_SESSION_ID')
+  if (!lock.ownerSessionId) die(`run ${run.id} has no recorded owner session; do not continue or abandon it until its owner is reconciled safely`)
+  if (lock.ownerSessionId !== sessionId) {
+    die(
+      `run ${run.id} belongs to session ${lock.ownerSessionId}, not the current session ${sessionId}; do not continue, block, resume, verify, finish, or abandon another session's run`,
+    )
+  }
   return { run, runFile }
 }
 
@@ -423,12 +435,22 @@ function cmdTake() {
     branch,
     baseSha,
     startedAt: now(),
+    ownerSessionId: currentSessionId(),
+  }
+  if (!run.ownerSessionId) {
+    die('cannot claim a run because COPILOT_AGENT_SESSION_ID or FACTORY_SESSION_ID is unavailable')
   }
   const runFile = join(runDir, 'run.json')
   git(['switch', '-c', branch])
   try {
     writeJson(runFile, run)
-    writeJson(LOCK_FILE, { runId, feature: feature.number, branch, startedAt: run.startedAt })
+    writeJson(LOCK_FILE, {
+      runId,
+      feature: feature.number,
+      branch,
+      startedAt: run.startedAt,
+      ownerSessionId: run.ownerSessionId,
+    })
     queue.items.shift()
     writeQueue(queue)
   } catch (error) {
