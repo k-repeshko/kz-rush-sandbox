@@ -1,20 +1,20 @@
 import { useState } from 'react'
 import { showToast } from '@kz-rush/site-ui'
 import type { BadgeVariant, DataTableSorting } from '@kz-rush/site-ui'
-import type { PageBreadcrumb } from '../../components/routing/PageBreadcrumbs/index.ts'
-import { useI18n } from '../../i18n/index.ts'
-import type { Language, MessageKey } from '../../i18n/index.ts'
-import { createSurvey, deleteSurvey, listSurveys } from '../../storage/surveys/index.ts'
+import type { PageBreadcrumb } from '../../../components/routing/PageBreadcrumbs/index.ts'
+import { useI18n } from '../../../i18n/index.ts'
+import type { Language, MessageKey } from '../../../i18n/index.ts'
+import { createSurvey, deleteSurvey, listSurveys } from '../../../storage/surveys/index.ts'
 import type {
   SurveyStorageError,
   SurveyStorageErrorCode,
-} from '../../storage/surveys/index.ts'
-import { createRandomSurveyDraft } from '../../logic/survey/index.ts'
+} from '../../../storage/surveys/index.ts'
+import { createRandomSurveyDraft } from '../../../logic/survey/index.ts'
 import type {
   RandomSurveyContent,
   Survey,
   SurveyType,
-} from '../../logic/survey/index.ts'
+} from '../../../logic/survey/index.ts'
 
 type SurveysLoadState =
   | { status: 'ready'; surveys: Survey[] }

@@ -1,18 +1,18 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { showToast } from '@kz-rush/site-ui'
-import type { PageBreadcrumb } from '../../components/routing/PageBreadcrumbs/index.ts'
-import { useUnsavedChangesGuard } from '../../hooks/unsavedChangesGuard/index.ts'
-import { useI18n } from '../../i18n/index.ts'
-import type { MessageKey } from '../../i18n/index.ts'
-import { getSurvey, updateSurvey } from '../../storage/surveys/index.ts'
+import type { PageBreadcrumb } from '../../../components/routing/PageBreadcrumbs/index.ts'
+import { useUnsavedChangesGuard } from '../../../hooks/unsavedChangesGuard/index.ts'
+import { useI18n } from '../../../i18n/index.ts'
+import type { MessageKey } from '../../../i18n/index.ts'
+import { getSurvey, updateSurvey } from '../../../storage/surveys/index.ts'
 import type {
   SurveyStorageError,
   SurveyStorageErrorCode,
   SurveyStorageResult,
-} from '../../storage/surveys/index.ts'
-import { surveyToDraft } from '../../logic/survey/index.ts'
-import type { SurveyDraft } from '../../logic/survey/index.ts'
+} from '../../../storage/surveys/index.ts'
+import { surveyToDraft } from '../../../logic/survey/index.ts'
+import type { SurveyDraft } from '../../../logic/survey/index.ts'
 
 type SurveyEditLoadState =
   | { status: 'invalid-id' }

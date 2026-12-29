@@ -1,34 +1,34 @@
 import { useRef, useState } from 'react'
 import { showToast } from '@kz-rush/site-ui'
 import { useNavigate } from 'react-router-dom'
-import type { PageBreadcrumb } from '../../components/routing/PageBreadcrumbs/index.ts'
-import { useUnsavedChangesGuard } from '../../hooks/unsavedChangesGuard/index.ts'
-import { useI18n } from '../../i18n/index.ts'
+import type { PageBreadcrumb } from '../../../components/routing/PageBreadcrumbs/index.ts'
+import { useUnsavedChangesGuard } from '../../../hooks/unsavedChangesGuard/index.ts'
+import { useI18n } from '../../../i18n/index.ts'
 import type {
   Survey,
   SurveyQuestion,
   SurveyStep,
-} from '../../logic/survey/index.ts'
+} from '../../../logic/survey/index.ts'
 import {
   isChoiceQuestionType,
   isEntityQuestionType,
-} from '../../logic/survey/index.ts'
+} from '../../../logic/survey/index.ts'
 import type {
   SubmissionAnswerValue,
   SubmissionValidationIssue,
   SurveySubmission,
   SurveySubmissionAnswer,
-} from '../../logic/submission/index.ts'
+} from '../../../logic/submission/index.ts'
 import {
   completeSubmission,
   createSubmission,
   getSubmission,
   saveSubmissionProgress,
-} from '../../storage/submissions/index.ts'
-import { getSurvey } from '../../storage/surveys/index.ts'
-import { getUserLabel, USERS } from '../../logic/user/index.ts'
-import { getEntityOptions } from '../../logic/entity/index.ts'
-import { validateSubmissionStep } from '../../logic/submission/index.ts'
+} from '../../../storage/submissions/index.ts'
+import { getSurvey } from '../../../storage/surveys/index.ts'
+import { getUserLabel, USERS } from '../../../logic/user/index.ts'
+import { getEntityOptions } from '../../../logic/entity/index.ts'
+import { validateSubmissionStep } from '../../../logic/submission/index.ts'
 
 type LoadState =
   | { status: 'ready'; survey: Survey; submission: SurveySubmission | null }

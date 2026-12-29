@@ -1,9 +1,9 @@
 import { PageHeader, Result } from '@kz-rush/site-ui'
-import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
-import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
-import { PageLayout } from '../../components/layout/PageLayout/index.ts'
-import { SurveyForm } from '../../components/surveys/SurveyForm/index.ts'
-import { UnsavedChangesDialog } from '../../components/surveys/UnsavedChangesDialog/index.ts'
+import { PageBreadcrumbs } from '../../../components/routing/PageBreadcrumbs/index.ts'
+import { RouteButtonLink } from '../../../components/routing/RouteButtonLink/index.ts'
+import { PageLayout } from '../../../components/layout/PageLayout/index.ts'
+import { SurveyForm } from '../../../components/surveys/SurveyForm/index.ts'
+import { UnsavedChangesDialog } from '../../../components/surveys/UnsavedChangesDialog/index.ts'
 import type { SurveyEditPageViewProps } from './types.ts'
 
 export function SurveyEditPageView(page: SurveyEditPageViewProps) {

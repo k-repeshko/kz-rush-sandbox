@@ -15,10 +15,10 @@ import {
 } from '@kz-rush/site-ui'
 import type { DataTableColumn } from '@kz-rush/site-ui'
 import './SurveySubmissionsPage.scss'
-import { PageLayout } from '../../components/layout/PageLayout/index.ts'
-import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
-import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
-import { RouteLink } from '../../components/routing/RouteLink/index.ts'
+import { PageLayout } from '../../../components/layout/PageLayout/index.ts'
+import { PageBreadcrumbs } from '../../../components/routing/PageBreadcrumbs/index.ts'
+import { RouteButtonLink } from '../../../components/routing/RouteButtonLink/index.ts'
+import { RouteLink } from '../../../components/routing/RouteLink/index.ts'
 import type {
   SubmissionColumnId,
   SubmissionRow,

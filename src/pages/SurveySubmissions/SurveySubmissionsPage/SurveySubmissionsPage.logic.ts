@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { showToast } from '@kz-rush/site-ui'
 import type { BadgeVariant, DataTableSorting } from '@kz-rush/site-ui'
-import type { PageBreadcrumb } from '../../components/routing/PageBreadcrumbs/index.ts'
-import { useI18n } from '../../i18n/index.ts'
-import type { Language, MessageKey } from '../../i18n/index.ts'
-import type { SubmissionStatus, SurveySubmission } from '../../logic/submission/index.ts'
-import type { Survey, SurveyType } from '../../logic/survey/index.ts'
-import { deleteSubmission, listSubmissions } from '../../storage/submissions/index.ts'
+import type { PageBreadcrumb } from '../../../components/routing/PageBreadcrumbs/index.ts'
+import { useI18n } from '../../../i18n/index.ts'
+import type { Language, MessageKey } from '../../../i18n/index.ts'
+import type { SubmissionStatus, SurveySubmission } from '../../../logic/submission/index.ts'
+import type { Survey, SurveyType } from '../../../logic/survey/index.ts'
+import { deleteSubmission, listSubmissions } from '../../../storage/submissions/index.ts'
 import type {
   SubmissionStorageError,
   SubmissionStorageErrorCode,
-} from '../../storage/submissions/index.ts'
-import { getSurvey } from '../../storage/surveys/index.ts'
+} from '../../../storage/submissions/index.ts'
+import { getSurvey } from '../../../storage/surveys/index.ts'
 
 type SubmissionsLoadState =
   | { status: 'invalid-id' }

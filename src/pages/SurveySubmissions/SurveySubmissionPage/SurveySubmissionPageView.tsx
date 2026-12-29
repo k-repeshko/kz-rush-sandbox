@@ -17,13 +17,13 @@ import {
   Textarea,
 } from '@kz-rush/site-ui'
 import './SurveySubmissionPage.scss'
-import { PageLayout } from '../../components/layout/PageLayout/index.ts'
-import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
-import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
-import { UnsavedChangesDialog } from '../../components/surveys/UnsavedChangesDialog/index.ts'
-import { Wizard } from '../../components/wizard/Wizard/index.ts'
-import type { WizardStepContent } from '../../components/wizard/Wizard/index.ts'
-import type { SurveyQuestion } from '../../logic/survey/index.ts'
+import { PageLayout } from '../../../components/layout/PageLayout/index.ts'
+import { PageBreadcrumbs } from '../../../components/routing/PageBreadcrumbs/index.ts'
+import { RouteButtonLink } from '../../../components/routing/RouteButtonLink/index.ts'
+import { UnsavedChangesDialog } from '../../../components/surveys/UnsavedChangesDialog/index.ts'
+import { Wizard } from '../../../components/wizard/Wizard/index.ts'
+import type { WizardStepContent } from '../../../components/wizard/Wizard/index.ts'
+import type { SurveyQuestion } from '../../../logic/survey/index.ts'
 import type { SurveySubmissionPageViewProps } from './types.ts'
 
 export function SurveySubmissionPageView(page: SurveySubmissionPageViewProps) {
