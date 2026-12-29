@@ -470,6 +470,12 @@ export function useSurveySubmissionPage(
     persistCurrentStep(true)
   }
 
+  function handleCancel() {
+    if (surveyId !== null) {
+      navigate(`/surveys/${surveyId}/submissions`)
+    }
+  }
+
   function handleStepChange(stepId: string) {
     const target = sortedSteps.find((step) => `step-${step.step_order}` === stepId)
     if (target === undefined) return
@@ -544,6 +550,7 @@ export function useSurveySubmissionPage(
     setAnswer,
     handleBeforeNext,
     handleSave,
+    handleCancel,
     handleStepChange,
     validationMessages,
     questionValidationMessages,
@@ -562,6 +569,7 @@ export function useSurveySubmissionPage(
     guardCancelLabel: t('submissions.unsavedChanges.cancel'),
     handleGuardConfirm: guard.handleGuardConfirm,
     handleGuardOpenChange: guard.handleGuardOpenChange,
+    cancelLabel: t('submissions.wizard.cancel'),
     backToSurveysLabel: t('submissions.backToSurveys'),
     invalidIdTitle: t('submissions.invalidId.title'),
     invalidIdDescription: t('submissions.invalidId.description'),

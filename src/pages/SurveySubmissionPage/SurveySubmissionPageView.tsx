@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
   Checkbox,
+  Button,
   FormField,
   Input,
   PageHeader,
@@ -281,6 +282,15 @@ export function SurveySubmissionPageView(page: SurveySubmissionPageViewProps) {
           onBeforeNext={page.handleBeforeNext}
           onSave={page.handleSave}
           showStepNavigation={wizardSteps.length > 1}
+          leadingActions={
+            <Button
+              type="button"
+              variant="outline"
+              onClick={page.handleCancel}
+            >
+              {page.cancelLabel}
+            </Button>
+          }
         />
       ) : null}
       <UnsavedChangesDialog

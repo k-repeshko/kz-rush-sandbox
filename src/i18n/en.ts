@@ -119,6 +119,7 @@ export const en = {
     wizard: {
       takeTitle: 'Take survey',
       continueTitle: 'Continue submission',
+      cancel: 'Cancel',
       requiredLabel: '(required)',
       selectionGuidance: {
         exact: 'Select exactly {count}.',

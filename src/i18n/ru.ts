@@ -121,6 +121,7 @@ export const ru = {
     wizard: {
       takeTitle: 'Пройти опрос',
       continueTitle: 'Продолжить ответ',
+      cancel: 'Отмена',
       requiredLabel: '(обязательно)',
       selectionGuidance: {
         exact: 'Выберите ровно {count}.',

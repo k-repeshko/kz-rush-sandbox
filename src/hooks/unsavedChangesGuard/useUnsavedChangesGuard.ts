@@ -25,6 +25,9 @@ export function useUnsavedChangesGuard(): UnsavedChangesGuard {
   }, [isDirty])
 
   function handleDirtyChange(dirty: boolean) {
+    if (dirty) {
+      allowNavigationRef.current = false
+    }
     dirtyRef.current = dirty
     setIsDirty(dirty)
   }
