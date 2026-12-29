@@ -48,7 +48,8 @@ try {
   process.exit(1)
 }
 
-const STATE_DIR = join(ROOT, '.agents', 'factory')
+const STATE_DIR = join(ROOT, 'features', 'factory')
+const LEGACY_STATE_DIR = join(ROOT, '.agents', 'factory')
 const QUEUE_FILE = join(STATE_DIR, 'queue.json')
 const LOCK_FILE = join(STATE_DIR, 'lock.json')
 const PAUSED_FILE = join(STATE_DIR, 'paused.json')
@@ -141,6 +142,10 @@ function writeJson(file, value) {
 }
 
 function ensureLayout() {
+  if (!existsSync(STATE_DIR) && existsSync(LEGACY_STATE_DIR)) {
+    mkdirSync(dirname(STATE_DIR), { recursive: true })
+    renameSync(LEGACY_STATE_DIR, STATE_DIR)
+  }
   mkdirSync(RUNS_DIR, { recursive: true })
   if (!existsSync(QUEUE_FILE)) writeJson(QUEUE_FILE, { version: 1, items: [] })
 }

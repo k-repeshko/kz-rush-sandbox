@@ -35,7 +35,7 @@ const SCRIPT_DIR = dirname(SCRIPT_FILE)
 const REPO_ROOT = resolve(SCRIPT_DIR, '../../../..')
 const FACTORY_SCRIPT = join(SCRIPT_DIR, 'factory.mjs')
 const HEADLESS_PATCH = join(SCRIPT_DIR, 'factory-watch-headless.patch.yml')
-const STATE_DIR = join(REPO_ROOT, '.agents', 'factory')
+const STATE_DIR = join(REPO_ROOT, 'features', 'factory')
 const WATCH_LOCK = join(STATE_DIR, 'watcher.lock.json')
 const WATCH_LOG = join(STATE_DIR, 'watcher.log')
 const WATCH_RUNS_DIR = join(STATE_DIR, 'watcher-runs')
@@ -617,9 +617,9 @@ Environment:
   FACTORY_WATCH_MODEL          Headless agent model (default: deepseek-flash)
 
 State:
-  One watcher runs at a time (.agents/factory/watcher.lock.json).
-  Watch log: .agents/factory/watcher.log
-  Run logs:  .agents/factory/watcher-runs/
+  One watcher runs at a time (features/factory/watcher.lock.json).
+  Watch log: features/factory/watcher.log
+  Run logs:  features/factory/watcher-runs/
 
 The first headless run initializes the shipped DSH headless profile. It reuses
 the local DSH sign-in by default; set FACTORY_WATCH_PROVIDER=deepseek-official

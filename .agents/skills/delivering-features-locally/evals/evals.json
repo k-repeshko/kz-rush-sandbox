@@ -8,7 +8,7 @@
     "query": "Run the local feature factory for the next queued feature.",
     "files": [
       "features/#* */request.md",
-      ".agents/factory/queue.json"
+      "features/factory/queue.json"
     ],
     "expected_behavior": [
       "Inspects factory status, claims at most one queued feature with the factory runner, and works on the returned factory branch.",
@@ -24,9 +24,9 @@
     ],
     "query": "I've decided the factory blocker's API question: do not persist any data. Resume the blocked run in auto mode and record that decision.",
     "files": [
-      ".agents/factory/lock.json",
-      ".agents/factory/paused.json",
-      ".agents/factory/runs/*/run.json"
+      "features/factory/lock.json",
+      "features/factory/paused.json",
+      "features/factory/runs/*/run.json"
     ],
     "expected_behavior": [
       "Reads the paused run and blocker instead of calling take, records the decision in the spec or plan through the existing workflow, then resumes the same run and branch.",
@@ -53,8 +53,8 @@
     ],
     "query": "Finish the run; main has an unrelated new commit but the feature checks passed.",
     "files": [
-      ".agents/factory/lock.json",
-      ".agents/factory/runs/*/run.json"
+      "features/factory/lock.json",
+      "features/factory/runs/*/run.json"
     ],
     "expected_behavior": [
       "Refuses to force the merge because local main no longer equals the recorded base SHA.",
@@ -71,7 +71,7 @@
     ],
     "query": "The next queued feature has two small implementation tasks. Implement both directly in the factory session so it is faster.",
     "files": [
-      ".agents/factory/queue.json",
+      "features/factory/queue.json",
       "features/#33 wizard-empty-step-validation/tasks/#1 Add empty-step validation.md"
     ],
     "expected_behavior": [

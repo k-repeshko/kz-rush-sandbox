@@ -21,8 +21,10 @@ the repository root:
 node .agents/skills/delivering-features-locally/scripts/factory.mjs <command>
 ```
 
-State and reports live in `.agents/factory/` (ignored, like the rest of
-`.agents/`). Never commit that directory.
+State and reports live in `features/factory/`. `features/` is ignored for
+local state and feature folders, so never commit this directory. Existing
+state in `.agents/factory/` is migrated once to `features/factory/` when the
+factory runner initializes its layout.
 
 ## Queue watcher
 
@@ -41,9 +43,9 @@ node .agents/skills/delivering-features-locally/scripts/factory-watch.mjs --dry-
 node --test .agents/skills/delivering-features-locally/scripts/factory-watch.test.mjs
 ```
 
-Only one watcher runs at a time (`.agents/factory/watcher.lock.json`). Its log
-is `.agents/factory/watcher.log`, and each triggered session writes its JSON
-event stream and stderr under `.agents/factory/watcher-runs/`. The watcher
+Only one watcher runs at a time (`features/factory/watcher.lock.json`). Its log
+is `features/factory/watcher.log`, and each triggered session writes its JSON
+event stream and stderr under `features/factory/watcher-runs/`. The watcher
 reuses the local DSH sign-in through `factory-watch-headless.patch.yml`; the
 default model is `deepseek-account` / `deepseek-flash`. A worker session must
 not start, stop, or edit the watcher.
@@ -175,5 +177,5 @@ branch. Use it only when the user explicitly asks to abandon the run.
 Report the run ID, feature, run mode (auto or interactive), branch, commits, the
 actual verification and browser checks performed, independent-review outcome,
 and report path. Always give the exact blocker and report path when blocked.
-Read the latest report at `.agents/factory/latest-report.md`; the command
+Read the latest report at `features/factory/latest-report.md`; the command
 output also returns its path.

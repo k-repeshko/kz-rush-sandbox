@@ -278,7 +278,7 @@ test(
       )
 
       if (!existsSync(recordFile)) {
-        const logFile = join(repo, '.agents', 'factory', 'watcher.log')
+        const logFile = join(repo, 'features', 'factory', 'watcher.log')
         throw new Error(
           `fake DSH record missing.\nWatcher output:\n${watcherOutput}\nWatcher log:\n${
             existsSync(logFile) ? readFileSync(logFile, 'utf8') : '(missing)'
@@ -317,9 +317,9 @@ test(
       assert.equal(status.branch, 'factory/1-temp-feature')
       assert.equal(status.lock.feature, 1)
       assert.equal(status.queue.length, 0)
-      assert.equal(existsSync(join(repo, '.agents', 'factory', 'watcher.lock.json')), false)
+      assert.equal(existsSync(join(repo, 'features', 'factory', 'watcher.lock.json')), false)
 
-      const watchLog = readFileSync(join(repo, '.agents', 'factory', 'watcher.log'), 'utf8')
+      const watchLog = readFileSync(join(repo, 'features', 'factory', 'watcher.log'), 'utf8')
       assert.match(watchLog, /DSH worker exited with code 0; session session-fake-e2e; final completed/)
       assert.match(watchLog, /watcher stopped/)
     } finally {
