@@ -24,7 +24,7 @@ import type { SurveyFormViewProps } from './types.ts'
 
 export function SurveyFormView(props: SurveyFormViewProps) {
   const form = props
-  const { submitLabel, layout } = props
+  const { cancelLabel, layout, onCancel, submitLabel } = props
 
   const detailsCard = (
     <Card>
@@ -211,14 +211,24 @@ export function SurveyFormView(props: SurveyFormViewProps) {
           onBeforeNext={form.handleWizardNext}
           onSave={form.handleWizardSave}
           leadingActions={
+            (cancelLabel !== undefined && onCancel !== undefined) ||
             form.canAddStep ? (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={form.handleAddStep}
-              >
-                {form.addStepLabel}
-              </Button>
+              <>
+                {cancelLabel !== undefined && onCancel !== undefined ? (
+                  <Button type="button" variant="outline" onClick={onCancel}>
+                    {cancelLabel}
+                  </Button>
+                ) : null}
+                {form.canAddStep ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={form.handleAddStep}
+                  >
+                    {form.addStepLabel}
+                  </Button>
+                ) : null}
+              </>
             ) : null
           }
         />

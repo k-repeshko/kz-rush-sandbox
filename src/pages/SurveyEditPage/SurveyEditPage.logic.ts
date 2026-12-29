@@ -72,6 +72,10 @@ export function useSurveyEditPage(surveyIdParam: string | undefined) {
     return result
   }
 
+  function handleCancel() {
+    navigate('/')
+  }
+
   const breadcrumbs: PageBreadcrumb[] = [
     { label: t('navigation.surveys'), to: '/' },
     { label: t('surveys.editPage.title') },
@@ -108,6 +112,7 @@ export function useSurveyEditPage(surveyIdParam: string | undefined) {
     breadcrumbs,
     surveyId,
     initialDraft: loadState.status === 'ready' ? loadState.draft : undefined,
+    handleCancel,
     handleSubmit,
     handleDirtyChange: guard.handleDirtyChange,
     guardOpen: guard.guardOpen,

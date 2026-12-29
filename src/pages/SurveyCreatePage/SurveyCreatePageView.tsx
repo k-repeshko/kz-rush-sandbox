@@ -1,6 +1,5 @@
 import { PageHeader } from '@kz-rush/site-ui'
 import { PageBreadcrumbs } from '../../components/routing/PageBreadcrumbs/index.ts'
-import { RouteButtonLink } from '../../components/routing/RouteButtonLink/index.ts'
 import { PageLayout } from '../../components/layout/PageLayout/index.ts'
 import { SurveyForm } from '../../components/surveys/SurveyForm/index.ts'
 import { UnsavedChangesDialog } from '../../components/surveys/UnsavedChangesDialog/index.ts'
@@ -13,15 +12,12 @@ export function SurveyCreatePageView(page: SurveyCreatePageViewProps) {
         title={page.title}
         description={page.description}
         breadcrumbs={<PageBreadcrumbs items={page.breadcrumbs} />}
-        actions={
-          <RouteButtonLink to="/" variant="outline">
-            {page.cancelLabel}
-          </RouteButtonLink>
-        }
       />
       <SurveyForm
         layout="wizard"
         submitLabel={page.submitLabel}
+        cancelLabel={page.cancelLabel}
+        onCancel={page.handleCancel}
         onSubmit={page.handleSubmit}
         onDirtyChange={page.handleDirtyChange}
       />

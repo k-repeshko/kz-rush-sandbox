@@ -27,16 +27,13 @@ export function SurveyEditPageView(page: SurveyEditPageViewProps) {
         title={page.title}
         description={page.description}
         breadcrumbs={<PageBreadcrumbs items={page.breadcrumbs} />}
-        actions={
-          <RouteButtonLink to="/" variant="outline">
-            {page.cancelLabel}
-          </RouteButtonLink>
-        }
       />
       <SurveyForm
         layout="wizard"
         initialDraft={page.initialDraft}
         submitLabel={page.submitLabel}
+        cancelLabel={page.cancelLabel}
+        onCancel={page.handleCancel}
         onSubmit={page.handleSubmit}
         onDirtyChange={page.handleDirtyChange}
         lockSurveyType

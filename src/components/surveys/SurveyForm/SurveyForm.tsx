@@ -5,6 +5,8 @@ import type { SurveyFormProps } from './types.ts'
 export function SurveyForm({
   initialDraft,
   submitLabel,
+  cancelLabel,
+  onCancel,
   onSubmit,
   onDirtyChange,
   layout = 'stacked',
@@ -22,6 +24,8 @@ export function SurveyForm({
     <SurveyFormView
       {...form}
       submitLabel={submitLabel}
+      cancelLabel={cancelLabel}
+      onCancel={onCancel}
       layout={layout}
     />
   )

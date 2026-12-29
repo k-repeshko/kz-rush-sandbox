@@ -17,6 +17,8 @@ export type SurveyFormProps = {
    */
   lockSurveyType?: boolean
   submitLabel: string
+  cancelLabel?: string
+  onCancel?: () => void
   /**
    * `'wizard'` shows one survey part at a time; `'stacked'` (the default)
    * shows the whole form at once.
@@ -36,5 +38,7 @@ export type SurveyFormProps = {
 
 export type SurveyFormViewProps = ReturnType<typeof useSurveyForm> & {
   submitLabel: string
+  cancelLabel?: string
+  onCancel?: () => void
   layout: SurveyFormLayout
 }

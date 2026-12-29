@@ -27,12 +27,17 @@ export function useSurveyCreatePage() {
     return result
   }
 
+  function handleCancel() {
+    navigate('/')
+  }
+
   return {
     title: t('surveys.create'),
     description: t('surveys.createPage.description'),
     submitLabel: t('surveys.create'),
     cancelLabel: t('surveys.createPage.cancel'),
     breadcrumbs,
+    handleCancel,
     handleSubmit,
     handleDirtyChange: guard.handleDirtyChange,
     guardOpen: guard.guardOpen,
