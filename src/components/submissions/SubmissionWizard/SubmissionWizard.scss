@@ -1,0 +1,14 @@
+.submission-wizard__questions {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.submission-wizard__choices {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.submission-wizard__required {
+  color: var(--rush-color-destructive-foreground);
+  font-weight: 600;
+}
