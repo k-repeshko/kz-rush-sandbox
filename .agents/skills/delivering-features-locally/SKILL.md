@@ -168,9 +168,11 @@ Then do the final checks in this order:
 3. **Merge.** Run `factory.mjs finish`. It reuses a passing verification for
    the same `HEAD` and otherwise runs it, requires the archived feature and a
    clean tree, requires local `main` to still be at the run baseline, then
-   creates one Conventional Commit squash merge on `main`. Default to
-   `feat(<feature-slug>): <short description>` (for example,
-   `feat(survey-wizard-cancel): Cancel an in-progress submission wizard`). Use
+   creates one Conventional Commit squash merge on `main`. Prefix the feature
+   slug with the feature number and a hyphen: `<feature-number>-<feature-slug>`.
+   Default to `feat(<feature-number>-<feature-slug>): <short description>` (for
+   example, `feat(24-survey-cancel-confirmation): Confirm survey cancellation`.
+   Use
    `fix`, `chore`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, or
    `revert` instead of `feat` when the feature's accepted work has that type;
    pass it with `factory.mjs finish --type fix` (default `feat`). Choose the

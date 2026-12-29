@@ -20,7 +20,7 @@ import {
 } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 
-function formatSquashCommitSubject(featureSlug, commitType) {
+function formatSquashCommitSubject(featureNumber, featureSlug, commitType) {
   const words = featureSlug
     .trim()
     .split(/[-\s]+/)
@@ -28,6 +28,9 @@ function formatSquashCommitSubject(featureSlug, commitType) {
 
   if (words.length === 0) {
     throw new FactoryError('feature slug must contain at least one word')
+  }
+  if (!Number.isInteger(featureNumber) || featureNumber < 1) {
+    throw new FactoryError('feature number must be a positive integer')
   }
 
   if (!/^(feat|fix|chore|docs|refactor|perf|test|build|ci|revert)$/.test(commitType)) {
@@ -38,7 +41,7 @@ function formatSquashCommitSubject(featureSlug, commitType) {
 
   const firstWord = words[0]
   const description = [firstWord[0].toUpperCase() + firstWord.slice(1), ...words.slice(1)].join(' ')
-  return `${commitType}(${featureSlug}): ${description}`
+  return `${commitType}(${featureNumber}-${featureSlug}): ${description}`
 }
 
 const INITIAL_CWD = process.cwd()
@@ -540,7 +543,7 @@ function cmdFinish() {
   try {
     git(['merge', '--squash', branch])
     const commitType = parseFlag('--type') ?? 'feat'
-    git(['commit', '-m', formatSquashCommitSubject(run.feature.slug, commitType)])
+    git(['commit', '-m', formatSquashCommitSubject(run.feature.number, run.feature.slug, commitType)])
   } catch (error) {
     try {
       git(['switch', branch])
