@@ -64,6 +64,9 @@ export function DataPageView<Row>(page: DataPageProps<Row>) {
         columns={page.columns}
         data={page.rows}
         getRowKey={page.getRowKey}
+        onRowClick={page.onRowClick}
+        isRowClickable={page.isRowClickable}
+        getRowAriaLabel={page.getRowAriaLabel}
         sorting={page.sorting?.value}
         onSortChange={page.sorting?.onChange}
         columnVisibility={

@@ -60,10 +60,15 @@ export function SurveysPageView(page: SurveysPageViewProps) {
       header: page.columns.actions,
       sortable: true,
       cell: (row) => (
-        <ActionGroup wrap>
-          <RouteLink to={row.submissionsTo} aria-label={row.submissionsLabel}>
-            {page.submissionsLabel}
-          </RouteLink>
+        <ActionGroup
+          wrap
+          onClick={(event) => {
+            event.stopPropagation()
+          }}
+          onKeyDown={(event) => {
+            event.stopPropagation()
+          }}
+        >
           <RouteLink to={row.editTo} aria-label={row.editLabel}>
             {page.editLabel}
           </RouteLink>
@@ -146,6 +151,8 @@ export function SurveysPageView(page: SurveysPageViewProps) {
       columns={columns}
       rows={page.rows}
       getRowKey={(row) => row.id}
+      onRowClick={page.handleRowClick}
+      getRowAriaLabel={(row) => row.submissionsLabel}
       sorting={{ value: page.sorting, onChange: page.handleSortChange }}
       columnVisibility={{
         columns,

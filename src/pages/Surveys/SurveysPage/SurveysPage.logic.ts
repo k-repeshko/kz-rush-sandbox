@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { showToast } from '@kz-rush/site-ui'
 import type { BadgeVariant, DataTableSorting } from '@kz-rush/site-ui'
+import { useNavigate } from 'react-router-dom'
 import type { PageBreadcrumb } from '../../../components/routing/PageBreadcrumbs/index.ts'
 import { useI18n } from '../../../i18n/index.ts'
 import type { Language, MessageKey } from '../../../i18n/index.ts'
@@ -179,6 +180,7 @@ function loadSurveys(): SurveysLoadState {
 
 export function useSurveysPage() {
   const { language, messages, t } = useI18n()
+  const navigate = useNavigate()
   const [state, setState] = useState<SurveysLoadState>(loadSurveys)
   const [sorting, setSorting] = useState<DataTableSorting>(SURVEYS_SORTING)
   const [page, setPage] = useState(1)
@@ -301,6 +303,10 @@ export function useSurveysPage() {
     }
   }
 
+  function handleRowClick(row: SurveyRow) {
+    navigate(row.submissionsTo)
+  }
+
   function handleDelete(surveyId: number) {
     const result = deleteSurvey(surveyId)
 
@@ -357,7 +363,6 @@ export function useSurveysPage() {
     visibleColumns,
     sorting,
     editLabel: t('surveys.edit'),
-    submissionsLabel: t('surveys.submissions'),
     deleteLabel: t('surveys.delete'),
     deleteDialogTitle: t('surveys.deleteDialog.title'),
     deleteDialogConfirmLabel: t('surveys.deleteDialog.confirm'),
@@ -370,6 +375,7 @@ export function useSurveysPage() {
     breadcrumbs,
     reload,
     handleGenerate,
+    handleRowClick,
     handleDelete,
     handleColumnVisibilityChange,
     handleSortChange,

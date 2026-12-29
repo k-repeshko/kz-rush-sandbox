@@ -56,6 +56,9 @@ export type DataPageProps<Row> = {
   columns: readonly DataTableColumn<Row>[]
   rows: readonly Row[]
   getRowKey: (row: Row, rowIndex: number) => DataTableRowKey
+  onRowClick?: (row: Row, rowIndex: number) => void
+  isRowClickable?: (row: Row, rowIndex: number) => boolean
+  getRowAriaLabel?: (row: Row, rowIndex: number) => string | undefined
   sorting?: DataPageSorting
   columnVisibility?: DataPageColumnVisibility<Row>
   emptyState?: DataPageEmptyState
