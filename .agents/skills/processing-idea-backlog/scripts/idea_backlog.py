@@ -14,6 +14,7 @@ from pathlib import Path
 
 
 TOP_LEVEL_BULLET = re.compile(r"^[*+-][ \t]+")
+HEADING = re.compile(r"^(?P<marks>#{1,6})[ \t]+(?P<title>.*?)[ \t]*$")
 MARKER = re.compile(
     r"^(?P<prefix>.*?)[ \t]*<!-- kz-rush-idea-claim:"
     r"(?P<run_id>[0-9a-f]{12}):(?P<idea_id>[0-9]+):"
@@ -27,6 +28,28 @@ def read_lines(path: Path) -> list[str]:
     if not path.is_file():
         raise ValueError(f"{path} is not a file")
     return path.read_text(encoding="utf-8").splitlines(keepends=True)
+
+
+def find_todo_range(lines: list[str]) -> tuple[int, int] | None:
+    todo_start: int | None = None
+    todo_level: int | None = None
+
+    for index, line in enumerate(lines):
+        match = HEADING.fullmatch(line.rstrip("\r\n"))
+        if not match:
+            continue
+        title = match.group("title").strip()
+        level = len(match.group("marks"))
+        if todo_start is None and title.lower() == "todo":
+            todo_start = index + 1
+            todo_level = level
+            continue
+        if todo_start is not None and todo_level is not None and level <= todo_level:
+            return todo_start, index
+
+    if todo_start is None:
+        return None
+    return todo_start, len(lines)
 
 
 def write_atomic(path: Path, text: str) -> None:
@@ -61,17 +84,38 @@ def claim(path: Path) -> dict[str, object]:
             f"run ids: {', '.join(active_runs)}"
         )
 
-    starts = [index for index, line in enumerate(lines) if TOP_LEVEL_BULLET.match(line)]
+    todo_range = find_todo_range(lines)
+    has_heading = any(
+        HEADING.fullmatch(line.rstrip("\r\n"))
+        for line in lines
+    )
+    if todo_range is None and has_heading:
+        return {"run_id": None, "ideas": [], "count": 0, "resumed": False}
+    if todo_range is None:
+        todo_range = (0, len(lines))
+
+    if todo_range is not None:
+        todo_start, todo_end = todo_range
+        starts = [
+            index
+            for index in range(todo_start, todo_end)
+            if TOP_LEVEL_BULLET.match(lines[index])
+        ]
     if not starts:
         return {"run_id": None, "ideas": [], "count": 0, "resumed": False}
 
     run_id = uuid.uuid4().hex[:12]
     ideas: list[dict[str, object]] = []
     output: list[str] = []
-    previous_start = 0
+    todo_start, todo_end = todo_range
+    previous_start = todo_start
 
     for idea_id, start in enumerate(starts):
-        end = starts[idea_id + 1] if idea_id + 1 < len(starts) else len(lines)
+        end = (
+            starts[idea_id + 1]
+            if idea_id + 1 < len(starts)
+            else todo_range[1]
+        )
         block = lines[start:end]
         output.extend(lines[previous_start:start])
         for line_id, original_line in enumerate(block):
@@ -92,7 +136,11 @@ def claim(path: Path) -> dict[str, object]:
         ideas.append({"id": idea_id, "text": "".join(block)})
         previous_start = end
 
-    write_atomic(path, "".join(output))
+    output.extend(lines[previous_start:todo_end])
+    write_atomic(
+        path,
+        "".join(lines[:todo_start] + output + lines[todo_end:]),
+    )
     return {
         "run_id": run_id,
         "ideas": ideas,

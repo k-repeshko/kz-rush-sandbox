@@ -29,7 +29,12 @@ class IdeaBacklogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "ideas.md"
             path.write_text(
-                "# Ideas\n\n- First idea\n  - detail\n    - nested detail\n- Second idea\n",
+                "# Ideas\n\n"
+                "## Todo\n"
+                "- First idea\n"
+                "  - detail\n"
+                "    - nested detail\n"
+                "- Second idea\n",
                 encoding="utf-8",
             )
 
@@ -38,6 +43,42 @@ class IdeaBacklogTests(unittest.TestCase):
             self.assertEqual(result["count"], 2)
             self.assertIn("  - detail", result["ideas"][0]["text"])
             self.assertNotIn("Second idea", result["ideas"][0]["text"])
+
+    def test_claim_only_processes_top_level_bullets_in_todo(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "ideas.md"
+            path.write_text(
+                "# Ideas\n\n"
+                "## Todo\n"
+                "- First idea\n"
+                "  - detail\n"
+                "- Second idea\n\n"
+                "## Backlog\n"
+                "- Ignored idea\n"
+                "  - ignored detail\n",
+                encoding="utf-8",
+            )
+
+            result = self.run_command("claim", path)
+
+            self.assertEqual(result["count"], 2)
+            self.assertIn("First idea", result["ideas"][0]["text"])
+            self.assertIn("  - detail", result["ideas"][0]["text"])
+            self.assertNotIn("Ignored idea", json.dumps(result))
+
+    def test_claim_returns_no_ideas_when_todo_section_is_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "ideas.md"
+            path.write_text(
+                "# Ideas\n\n"
+                "## Backlog\n"
+                "- Ignored idea\n",
+                encoding="utf-8",
+            )
+
+            result = self.run_command("claim", path)
+
+            self.assertEqual(result["count"], 0)
 
     def test_finish_preserves_new_ideas_and_unhandled_claims(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

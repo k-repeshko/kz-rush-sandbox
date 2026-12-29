@@ -2,9 +2,10 @@
   {
     "id": "process-common-backlog",
     "kind": "common",
-    "query": "Process ideas.md and turn every top-level idea into a feature request.",
+    "query": "Process ideas.md and turn every top-level idea under Todo into a feature request.",
     "expected_behavior": [
-      "Claims every initial top-level bullet before creating any requests.",
+      "Claims only initial top-level bullets in the Todo section before creating any requests.",
+      "Ignores every bullet in the Backlog section.",
       "Treats nested bullets as parent details and invokes creating-feature-requests once per parent.",
       "Removes only successfully created initial ideas and reports created requests."
     ]

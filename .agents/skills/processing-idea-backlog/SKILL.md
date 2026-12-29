@@ -1,11 +1,13 @@
 ---
 name: processing-idea-backlog
-description: "Processes the repository ideas.md backlog into separate numbered feature requests by invoking creating-feature-requests for every initial top-level bullet. Use when asked to process, drain, convert, or triage ideas.md; do not use for a single raw idea or for editing a feature request."
+description: "Processes only top-level ideas in the Todo section of ideas.md into separate numbered feature requests, ignoring Backlog items. Use when asked to process, drain, convert, or triage the ideas Todo section; do not use for a single raw idea or for editing a feature request."
 ---
 
 # Process the Idea Backlog
 
-Convert every top-level Markdown bullet in `ideas.md` into its own feature request. Treat indented bullets and other continuation lines as details of their parent top-level idea. Do not process nested points as separate ideas.
+Convert every top-level Markdown bullet under the `Todo` heading in `ideas.md` into its own feature request. Ignore the entire `Backlog` section and every other section. Treat indented bullets and other continuation lines before the next top-level bullet or section heading as details of their parent idea. Do not process nested points as separate ideas.
+
+When `Todo` is present as a Markdown heading, such as `## Todo`, claim only the lines from that section until the next heading of the same or higher level. If `Todo` is missing, create no requests. Do not use or infer a backlog location outside the named `Todo` section.
 
 ## 1. Claim the initial snapshot
 
