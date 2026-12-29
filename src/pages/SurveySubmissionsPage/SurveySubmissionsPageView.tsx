@@ -68,16 +68,18 @@ export function SurveySubmissionsPageView(page: SurveySubmissionsPageViewProps) 
       header: page.columns.actions,
       sortable: true,
       cell: (row) => (
-        <ActionGroup wrap>
-          {row.status === 'in_progress' ? (
-            <RouteLink to={row.continueTo} aria-label={row.continueLabel}>
-              {page.continueLabel}
-            </RouteLink>
-          ) : (
-            <Button type="button" size="sm" variant="outline" disabled>
-              {page.continueLabel}
-            </Button>
-          )}
+        <ActionGroup wrap className="survey-submissions-page__row-actions">
+          <span className="survey-submissions-page__continue-slot">
+            {row.status === 'in_progress' ? (
+              <RouteLink to={row.continueTo} aria-label={row.continueLabel}>
+                {page.continueLabel}
+              </RouteLink>
+            ) : (
+              <Button type="button" size="sm" variant="outline" disabled>
+                {page.continueLabel}
+              </Button>
+            )}
+          </span>
           <ConfirmDialog
             title={page.deleteDialogTitle}
             description={row.deleteDescription}

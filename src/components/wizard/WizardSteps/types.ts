@@ -6,6 +6,7 @@ export type WizardStep = {
   id: string
   label: string
   status: WizardStepStatus
+  canSelect?: boolean
 }
 
 export type WizardStepsProps = {
@@ -16,6 +17,7 @@ export type WizardStepsProps = {
 
 export type WizardStepView = WizardStep & {
   isActive: boolean
+  isDisabled: boolean
   statusLabel: string
 }
 

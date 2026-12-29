@@ -16,6 +16,7 @@ export function WizardStepsView({
               className="wizard-steps__item"
               data-status={item.status}
               aria-current={item.isActive ? 'step' : undefined}
+              disabled={item.isDisabled}
               onClick={() => handleSelect(item.id)}
             >
               <span className="wizard-steps__marker" aria-hidden="true">

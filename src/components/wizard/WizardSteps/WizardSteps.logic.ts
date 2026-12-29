@@ -35,10 +35,14 @@ export function useWizardSteps({
   const items: WizardStepView[] = steps.map((step, index) => ({
     ...step,
     isActive: index === activeIndex,
+    isDisabled: step.canSelect === false,
     statusLabel: t(STATUS_MESSAGE_KEYS[step.status]),
   }))
 
   function handleSelect(stepId: string) {
+    const step = items.find((item) => item.id === stepId)
+    if (step?.isDisabled !== false) return
+
     onStepSelect(stepId)
   }
 

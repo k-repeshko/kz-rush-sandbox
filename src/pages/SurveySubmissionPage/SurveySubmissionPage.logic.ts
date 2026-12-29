@@ -215,6 +215,7 @@ export function useSurveySubmissionPage(
   const [validationIssues, setValidationIssues] =
     useState<SubmissionValidationIssue[]>([])
   const [storageError, setStorageError] = useState<string | null>(null)
+  const allowedNextStepIdRef = useRef<string | null>(null)
 
   const survey = initialSurvey
   const activeStep =
@@ -391,7 +392,15 @@ export function useSurveySubmissionPage(
   }
 
   function handleBeforeNext(): boolean {
-    return persistCurrentStep(false)
+    allowedNextStepIdRef.current = null
+    if (!persistCurrentStep(false)) return false
+
+    const nextStep = activeIndex + 1 < sortedSteps.length
+      ? sortedSteps[activeIndex + 1]
+      : null
+    allowedNextStepIdRef.current =
+      nextStep === null ? null : `step-${nextStep.step_order}`
+    return true
   }
 
   function handleSave() {
@@ -402,20 +411,28 @@ export function useSurveySubmissionPage(
     const target = sortedSteps.find((step) => `step-${step.step_order}` === stepId)
     if (target === undefined) return
     const targetIndex = sortedSteps.findIndex((step) => step.step_order === target.step_order)
-    if (targetIndex > activeIndex) {
-      if (!persistCurrentStep(false)) return
+    const isAllowedForwardStep = allowedNextStepIdRef.current === stepId
+    allowedNextStepIdRef.current = null
+    if (
+      targetIndex > activeIndex &&
+      !completedStepOrders.includes(target.step_order) &&
+      !isAllowedForwardStep
+    ) {
+      return
     }
     setActiveStepOrder(target.step_order)
   }
 
-  const wizardSteps = sortedSteps.map((step) => ({
+  const wizardSteps = sortedSteps.map((step, index) => ({
     id: `step-${step.step_order}`,
     label: step.title,
-    status: step.step_order === activeStepOrder
-      ? 'in-progress' as const
-      : completedStepOrders.includes(step.step_order)
+    status: completedStepOrders.includes(step.step_order)
       ? 'success' as const
-        : 'in-progress' as const,
+      : 'in-progress' as const,
+    canSelect:
+      step.step_order === activeStepOrder ||
+      index <= activeIndex ||
+      completedStepOrders.includes(step.step_order),
   }))
 
   function requiredLabel(question: SurveyQuestion): string | null {

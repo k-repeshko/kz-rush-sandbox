@@ -19,10 +19,11 @@ export function useWizard({
     activeIndex !== -1 && activeIndex < steps.length - 1
       ? steps[activeIndex + 1]
       : null
-  const stepMetadata = steps.map(({ id, label, status }) => ({
+  const stepMetadata = steps.map(({ id, label, status, canSelect }) => ({
     id,
     label,
     status,
+    canSelect,
   }))
 
   function handleBack() {

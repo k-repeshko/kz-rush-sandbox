@@ -229,6 +229,9 @@ export function SurveySubmissionPageView(page: SurveySubmissionPageViewProps) {
         status:
           page.wizardSteps.find((item) => item.id === `step-${step.step_order}`)?.status ??
           'in-progress',
+        canSelect:
+          page.wizardSteps.find((item) => item.id === `step-${step.step_order}`)
+            ?.canSelect ?? false,
         content: (
           <Card>
             <CardHeader>
@@ -277,7 +280,7 @@ export function SurveySubmissionPageView(page: SurveySubmissionPageViewProps) {
           onStepChange={page.handleStepChange}
           onBeforeNext={page.handleBeforeNext}
           onSave={page.handleSave}
-          showStepNavigation={false}
+          showStepNavigation={wizardSteps.length > 1}
         />
       ) : null}
       <UnsavedChangesDialog
